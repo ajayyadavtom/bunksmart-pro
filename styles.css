@@ -358,13 +358,19 @@ body {
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 16px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+  padding: 16px 12px calc(104px + env(safe-area-inset-bottom, 0px));
   overflow-x: clip;
 }
 
 @media (min-width: 640px) {
   .app-container {
-    padding: 22px 18px 88px;
+    padding: 22px 18px calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-container {
+    padding-bottom: 44px;
   }
 }
 
@@ -1155,25 +1161,39 @@ body {
 }
 
 .rc-btn {
-  border: 2px solid transparent;
-  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 14px;
   min-height: 42px;
   padding: 9px 6px;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  opacity: 0.72;
-  transition: all 0.15s ease;
+  opacity: 0.78;
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.14s ease, opacity 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html.dark .rc-btn {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .rc-btn:hover {
   opacity: 1;
 }
 
+.rc-btn:active {
+  transform: scale(0.96);
+}
+
 .rc-btn.active-choice {
   opacity: 1;
+  border-width: 1.5px;
   border-color: currentColor;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.55);
   transform: scale(1.01);
 }
 
@@ -1465,18 +1485,52 @@ body {
   color: var(--text);
 }
 
-/* Mobile Bottom Nav */
+/* Mobile Bottom Nav — iPhone Liquid Glass Floating Dock */
 .mobile-bottom-nav {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  right: 12px;
+  max-width: 450px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  box-shadow:
+    0 14px 36px rgba(15, 23, 42, 0.16),
+    0 3px 10px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
-  z-index: 30;
+  gap: 4px;
+  padding: 6px;
+  z-index: 35;
+  overflow: hidden;
+}
+
+.mobile-bottom-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 52%);
+}
+
+html.dark .mobile-bottom-nav {
+  background: rgba(22, 26, 36, 0.62);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html.dark .mobile-bottom-nav::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 48%);
 }
 
 @media (min-width: 1024px) {
@@ -1486,25 +1540,80 @@ body {
 }
 
 .mobile-nav-btn {
-  border: none;
+  position: relative;
+  z-index: 1;
+  border: 1px solid transparent;
   background: transparent;
-  color: var(--text-muted);
-  font-size: 11px;
+  color: var(--text);
+  opacity: 0.72;
+  font-family: inherit;
+  font-size: 10px;
   font-weight: 700;
-  min-height: 46px;
+  letter-spacing: -0.01em;
+  min-height: 48px;
   padding: 6px 4px;
-  border-radius: 10px;
+  border-radius: 999px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, opacity 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile-nav-btn:active {
+  transform: scale(0.93);
+}
+
+.mobile-nav-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .mobile-nav-btn.active {
-  color: var(--primary);
-  background: var(--primary-soft);
+  opacity: 1;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 4px 14px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+html.dark .mobile-nav-btn {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+html.dark .mobile-nav-btn.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.mobile-nav-btn.active .nav-svg-fill {
+  fill: currentColor;
+}
+
+.mobile-nav-btn.active .nav-svg-inner {
+  stroke: #ffffff;
+}
+
+html.dark .mobile-nav-btn.active .nav-svg-inner {
+  stroke: rgba(22, 26, 36, 0.92);
+}
+
+.mobile-nav-btn.active .nav-svg-inner-dot {
+  fill: #ffffff;
+}
+
+html.dark .mobile-nav-btn.active .nav-svg-inner-dot {
+  fill: rgba(22, 26, 36, 0.92);
 }
 
 /* Toast */

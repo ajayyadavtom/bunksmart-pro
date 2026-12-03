@@ -416,22 +416,42 @@
     </section>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (iPhone Liquid Glass Dock) -->
   <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
     <button type="button" class="mobile-nav-btn active" data-view="home" onclick="switchView('home')">
-      <span>📊</span><span>Home</span>
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path class="nav-svg-fill" d="M3.5 10.6 12 3.8l8.5 6.8V19a2 2 0 0 1-2 2h-4.2v-5.4a2.3 2.3 0 0 0-4.6 0V21H5.5a2 2 0 0 1-2-2v-8.4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+      </svg>
+      <span>Home</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-view="rollcall" onclick="switchView('rollcall')">
-      <span>✅</span><span>Roll Call</span>
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect class="nav-svg-fill" x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" stroke-width="1.9"/>
+        <path class="nav-svg-inner" d="m8.3 12.2 2.5 2.5 5-5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Roll Call</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-view="predictor" onclick="switchView('predictor')">
-      <span>🎓</span><span>Grades</span>
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path class="nav-svg-fill" d="M12 4 2.8 8.6 12 13.2l9.2-4.6L12 4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M6.2 11v4.4c0 1.8 2.6 3.3 5.8 3.3s5.8-1.5 5.8-3.3V11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span>Grades</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-view="settings" onclick="switchView('settings')">
-      <span>⚙️</span><span>Setup</span>
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path class="nav-svg-fill" d="M10.4 3.5h3.2l.6 2.1a6.9 6.9 0 0 1 1.7.7l1.9-1.1 2.3 2.3-1.1 1.9c.3.5.5 1.1.7 1.7l2.1.6v3.2l-2.1.6a6.9 6.9 0 0 1-.7 1.7l1.1 1.9-2.3 2.3-1.9-1.1c-.5.3-1.1.5-1.7.7l-.6 2.1h-3.2l-.6-2.1a6.9 6.9 0 0 1-1.7-.7l-1.9 1.1-2.3-2.3 1.1-1.9a6.9 6.9 0 0 1-.7-1.7l-2.1-.6v-3.2l2.1-.6c.2-.6.4-1.2.7-1.7L3.9 7.5 6.2 5.2l1.9 1.1c.5-.3 1.1-.5 1.7-.7l.6-2.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle class="nav-svg-inner" cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+      <span>Setup</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-view="support" onclick="switchView('support')">
-      <span>❓</span><span>Support</span>
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle class="nav-svg-fill" cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.9"/>
+        <path class="nav-svg-inner" d="M9.6 9.5a2.5 2.5 0 0 1 4.8.8c0 1.6-2.4 2-2.4 3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        <circle class="nav-svg-inner-dot" cx="12" cy="16.9" r="1" fill="currentColor"/>
+      </svg>
+      <span>Support</span>
     </button>
   </nav>
 
