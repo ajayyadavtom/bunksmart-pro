@@ -1521,8 +1521,72 @@
       });
 
       closeSidebar();
-      window.scrollTo(0, 0);
+      expandBottomNavTemporarily(2000);
+      if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
     };
+
+    /* --- IPHONE 17 ADAPTIVE LIQUID GLASS DOCK & ROLL CALL AUTO-COMPACT --- */
+    let bottomNavIdleTimer = null;
+    let rollCallIdleTimer = null;
+
+    function setBottomNavCompact(compact) {
+      const dock = document.querySelector(".mobile-bottom-nav");
+      if (!dock) return;
+      dock.classList.toggle("is-compact", Boolean(compact));
+    }
+
+    function expandBottomNavTemporarily(delayMs = 2200) {
+      setBottomNavCompact(false);
+      if (bottomNavIdleTimer) clearTimeout(bottomNavIdleTimer);
+      bottomNavIdleTimer = setTimeout(() => {
+        setBottomNavCompact(true);
+      }, delayMs);
+    }
+
+    function expandRollCallTemporarily(delayMs = 2400) {
+      const rcHost = getEl("rollcall-widget");
+      if (!rcHost) return;
+      rcHost.classList.add("rc-expanded");
+      if (rollCallIdleTimer) clearTimeout(rollCallIdleTimer);
+      rollCallIdleTimer = setTimeout(() => {
+        const hostNow = getEl("rollcall-widget");
+        if (hostNow) hostNow.classList.remove("rc-expanded");
+      }, delayMs);
+    }
+
+    const bottomDock = document.querySelector(".mobile-bottom-nav");
+    if (bottomDock && typeof bottomDock.addEventListener === "function") {
+      ["pointerdown", "touchstart", "mouseenter", "focusin"].forEach((evt) => {
+        bottomDock.addEventListener(evt, () => expandBottomNavTemporarily(2400), { passive: true });
+      });
+      // Start in normal stage briefly on load, then smoothly minimize to compact pill when idle
+      expandBottomNavTemporarily(1800);
+
+      let lastScrollY = typeof window !== "undefined" ? window.scrollY || 0 : 0;
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener(
+          "scroll",
+          () => {
+            const curY = window.scrollY || 0;
+            if (curY > lastScrollY + 12) {
+              if (bottomNavIdleTimer) clearTimeout(bottomNavIdleTimer);
+              setBottomNavCompact(true);
+            } else if (curY < lastScrollY - 24) {
+              expandBottomNavTemporarily(1800);
+            }
+            lastScrollY = curY;
+          },
+          { passive: true }
+        );
+      }
+    }
+
+    const rcHost = getEl("rollcall-widget");
+    if (rcHost && typeof rcHost.addEventListener === "function") {
+      ["pointerdown", "touchstart", "focusin"].forEach((evt) => {
+        rcHost.addEventListener(evt, () => expandRollCallTemporarily(2500), { passive: true });
+      });
+    }
   }
 
   /* --- ATTENDANCE MATH, SEMESTER HORIZON & BUNK ANALYSIS --- */
