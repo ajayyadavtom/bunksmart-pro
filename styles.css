@@ -1162,54 +1162,45 @@ body {
 
 .rc-btn {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.52);
-  border-radius: 11px;
-  min-height: 33px;
-  padding: 4px 6px;
-  font-size: 11.5px;
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  border-radius: 13px;
+  min-height: 40px;
+  padding: 8px 6px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  opacity: 0.74;
-  transform: scale(0.95);
-  backdrop-filter: blur(24px) saturate(210%) contrast(1.04);
-  -webkit-backdrop-filter: blur(24px) saturate(210%) contrast(1.04);
+  opacity: 0.76;
+  transform: translate3d(0, 0, 0) scale(0.91);
+  will-change: transform, opacity;
   box-shadow:
-    0 6px 18px rgba(15, 23, 42, 0.1),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
-    inset 0 -1px 1px rgba(15, 23, 42, 0.05);
+    0 5px 14px rgba(15, 23, 42, 0.09),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -1px 1px rgba(15, 23, 42, 0.06);
   transition:
-    transform 0.28s cubic-bezier(0.22, 1.18, 0.36, 1),
-    min-height 0.28s cubic-bezier(0.22, 1.18, 0.36, 1),
-    padding 0.28s cubic-bezier(0.22, 1.18, 0.36, 1),
-    font-size 0.24s ease,
-    border-radius 0.24s ease,
-    opacity 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.22s ease;
+    transform 0.24s cubic-bezier(0.22, 1.18, 0.36, 1),
+    opacity 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 html.dark .rc-btn {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.22);
   box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.38),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.24),
+    0 6px 16px rgba(0, 0, 0, 0.34),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.26),
     inset 0 -1px 1px rgba(255, 255, 255, 0.06);
 }
 
-/* Normal stage when user presses / interacts with Roll Call */
+/* Normal stage when user presses / interacts with Roll Call (GPU-only transform + opacity) */
 .rc-expanded .rc-btn,
 .rc-slot:hover .rc-btn,
 .rc-slot:focus-within .rc-btn,
 .rc-extra-box:hover .rc-btn,
 .rc-extra-box:focus-within .rc-btn,
 .rc-btn:active {
-  min-height: 44px;
-  padding: 9px 6px;
-  font-size: 13px;
-  border-radius: 14px;
-  transform: scale(1);
-  opacity: 0.92;
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 0.94;
 }
 
 .rc-btn:hover {
@@ -1217,7 +1208,7 @@ html.dark .rc-btn {
 }
 
 .rc-btn:active {
-  transform: scale(0.96);
+  transform: translate3d(0, 0, 0) scale(0.95);
 }
 
 .rc-btn.active-choice {
@@ -1225,41 +1216,41 @@ html.dark .rc-btn {
   border-width: 1.5px;
   border-color: currentColor;
   box-shadow:
-    0 8px 22px rgba(15, 23, 42, 0.16),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.78);
+    0 8px 20px rgba(15, 23, 42, 0.15),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
 }
 
 .rc-expanded .rc-btn.active-choice,
 .rc-slot:hover .rc-btn.active-choice {
   opacity: 1;
-  transform: scale(1.015);
+  transform: translate3d(0, 0, 0) scale(1.02);
 }
 
 .rc-present {
-  background: rgba(220, 252, 231, 0.48);
+  background: linear-gradient(160deg, rgba(220, 252, 231, 0.72), rgba(187, 247, 208, 0.42));
   color: var(--success);
 }
 
 .rc-absent {
-  background: rgba(255, 228, 230, 0.48);
+  background: linear-gradient(160deg, rgba(255, 228, 230, 0.72), rgba(254, 205, 211, 0.42));
   color: var(--danger);
 }
 
 .rc-cancel {
-  background: rgba(226, 232, 240, 0.48);
+  background: linear-gradient(160deg, rgba(226, 232, 240, 0.72), rgba(203, 213, 225, 0.42));
   color: var(--neutral);
 }
 
 html.dark .rc-present {
-  background: rgba(34, 197, 94, 0.16);
+  background: linear-gradient(160deg, rgba(34, 197, 94, 0.24), rgba(22, 163, 74, 0.12));
 }
 
 html.dark .rc-absent {
-  background: rgba(244, 63, 94, 0.16);
+  background: linear-gradient(160deg, rgba(244, 63, 94, 0.24), rgba(225, 29, 72, 0.12));
 }
 
 html.dark .rc-cancel {
-  background: rgba(148, 163, 184, 0.15);
+  background: linear-gradient(160deg, rgba(148, 163, 184, 0.22), rgba(100, 116, 139, 0.12));
 }
 
 /* Settings */
@@ -1535,36 +1526,35 @@ html.dark .rc-cancel {
   color: var(--text);
 }
 
-/* Mobile Bottom Nav — iPhone 17 Liquid Glass Floating Dock (Auto-Compact + Press-to-Normal) */
+/* Mobile Bottom Nav — iPhone 17 Liquid Glass Floating Dock (60/120fps GPU-Only Auto-Compact) */
 .mobile-bottom-nav {
   position: fixed;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   left: 12px;
   right: 12px;
-  max-width: 450px;
+  max-width: 446px;
   margin: 0 auto;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(241, 245, 255, 0.26));
-  border: 1px solid rgba(255, 255, 255, 0.86);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(240, 246, 255, 0.16));
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 999px;
-  backdrop-filter: blur(34px) saturate(230%) contrast(1.06);
-  -webkit-backdrop-filter: blur(34px) saturate(230%) contrast(1.06);
+  backdrop-filter: blur(28px) saturate(245%);
+  -webkit-backdrop-filter: blur(28px) saturate(245%);
   box-shadow:
-    0 18px 46px rgba(15, 23, 42, 0.2),
-    0 4px 12px rgba(15, 23, 42, 0.08),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.35);
+    0 20px 50px rgba(15, 23, 42, 0.22),
+    0 4px 14px rgba(15, 23, 42, 0.08),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.42);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   padding: 6px;
   z-index: 35;
   overflow: hidden;
-  transition:
-    max-width 0.34s cubic-bezier(0.22, 1.18, 0.36, 1),
-    padding 0.3s cubic-bezier(0.22, 1.18, 0.36, 1),
-    gap 0.3s ease,
-    bottom 0.3s ease,
-    box-shadow 0.28s ease;
+  transform-origin: center bottom;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform;
+  contain: layout style;
+  transition: transform 0.28s cubic-bezier(0.22, 1.15, 0.36, 1);
 }
 
 .mobile-bottom-nav::before {
@@ -1573,44 +1563,26 @@ html.dark .rc-cancel {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.08) 44%, rgba(255, 255, 255, 0) 100%);
-}
-
-.mobile-bottom-nav::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 65%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 65%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.1) 42%, rgba(255, 255, 255, 0) 100%);
 }
 
 html.dark .mobile-bottom-nav {
-  background: linear-gradient(135deg, rgba(28, 34, 48, 0.44), rgba(12, 16, 26, 0.34));
-  border-color: rgba(255, 255, 255, 0.24);
+  background: linear-gradient(145deg, rgba(30, 36, 52, 0.36), rgba(10, 14, 24, 0.24));
+  border-color: rgba(255, 255, 255, 0.28);
   box-shadow:
-    0 22px 52px rgba(0, 0, 0, 0.64),
+    0 22px 54px rgba(0, 0, 0, 0.65),
     0 4px 14px rgba(0, 0, 0, 0.36),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.1);
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.14);
 }
 
 html.dark .mobile-bottom-nav::before {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 44%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0) 100%);
 }
 
-html.dark .mobile-bottom-nav::after {
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
-/* Compact smaller stage when idle / not pressing */
+/* Compact smaller stage when idle / not pressing — pure GPU transform, zero reflow */
 .mobile-bottom-nav.is-compact {
-  max-width: 268px;
-  padding: 4px 6px;
-  gap: 2px;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  transform: translate3d(0, 4px, 0) scale(0.76);
 }
 
 @media (min-width: 1024px) {
@@ -1640,33 +1612,20 @@ html.dark .mobile-bottom-nav::after {
   justify-content: center;
   gap: 3px;
   transition:
-    transform 0.22s cubic-bezier(0.22, 1.18, 0.36, 1),
-    min-height 0.3s cubic-bezier(0.22, 1.18, 0.36, 1),
-    padding 0.3s cubic-bezier(0.22, 1.18, 0.36, 1),
-    gap 0.26s ease,
-    background-color 0.22s ease,
-    opacity 0.2s ease,
-    box-shadow 0.22s ease,
-    border-color 0.22s ease;
-}
-
-.mobile-bottom-nav.is-compact .mobile-nav-btn {
-  min-height: 36px;
-  padding: 4px 2px;
-  gap: 0;
+    transform 0.18s cubic-bezier(0.22, 1.18, 0.36, 1),
+    background-color 0.18s ease,
+    opacity 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .mobile-nav-btn span {
   display: block;
-  max-height: 16px;
   line-height: 1.15;
-  overflow: hidden;
-  transition: max-height 0.26s ease, opacity 0.2s ease;
+  transition: opacity 0.18s ease;
 }
 
 .mobile-bottom-nav.is-compact .mobile-nav-btn span {
-  max-height: 0;
-  opacity: 0;
+  opacity: 0.72;
 }
 
 .mobile-nav-btn:active {
@@ -1678,19 +1637,13 @@ html.dark .mobile-bottom-nav::after {
   height: 20px;
   display: block;
   flex-shrink: 0;
-  transition: width 0.28s cubic-bezier(0.22, 1.18, 0.36, 1), height 0.28s cubic-bezier(0.22, 1.18, 0.36, 1);
-}
-
-.mobile-bottom-nav.is-compact .mobile-nav-icon {
-  width: 17px;
-  height: 17px;
 }
 
 .mobile-nav-btn.active {
   opacity: 1;
   color: #0f172a;
-  background: rgba(255, 255, 255, 0.72);
-  border-color: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.76);
+  border-color: rgba(255, 255, 255, 0.96);
   box-shadow:
     0 6px 18px rgba(15, 23, 42, 0.14),
     inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
@@ -1702,11 +1655,11 @@ html.dark .mobile-nav-btn {
 
 html.dark .mobile-nav-btn.active {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.32);
   box-shadow:
     0 6px 20px rgba(0, 0, 0, 0.42),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.34);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.38);
 }
 
 .mobile-nav-btn.active .nav-svg-fill {
