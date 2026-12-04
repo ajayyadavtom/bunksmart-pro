@@ -18,7 +18,14 @@ const PUBLIC_FILES = new Set([
   "index.html",
   "styles.css",
   "app.js",
-  "README.md"
+  "README.md",
+  "manifest.webmanifest",
+  "sw.js",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
+  "icons/apple-touch-icon.png",
+  "downloads/BunkSmartPro.apk"
 ]);
 
 const MIME_TYPES = {
@@ -26,6 +33,8 @@ const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".apk": "application/vnd.android.package-archive",
   ".md": "text/markdown; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",

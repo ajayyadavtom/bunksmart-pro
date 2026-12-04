@@ -7,8 +7,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BunkSmart">
   <title>BunkSmart Pro — Attendance &amp; Grade Planner</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='44'>BS</text></svg>">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -63,11 +66,27 @@
       <button type="button" class="nav-item" data-view="settings" onclick="switchView('settings')">⚙️ Setup &amp; Timetable</button>
       <button type="button" class="nav-item" data-view="support" onclick="switchView('support')">❓ Help &amp; Support</button>
       <button type="button" id="sidebar-chat-btn" class="nav-item">💬 Ask Assistant</button>
+      <button type="button" id="sidebar-install-btn" class="nav-item">📲 Install App on Phone</button>
     </nav>
     <p class="helper-text">All your data stays privately saved in this browser—no account needed.</p>
   </aside>
 
   <main class="app-container">
+    <!-- Install App Banner (shown on mobile browsers when installable) -->
+    <div id="pwa-install-banner" class="pwa-install-banner hidden">
+      <div class="pwa-install-info">
+        <img src="icons/icon-192.png" alt="" class="pwa-install-icon" width="36" height="36">
+        <div>
+          <strong>Install BunkSmart App</strong>
+          <p id="pwa-install-desc">Add to your phone home screen for offline access.</p>
+        </div>
+      </div>
+      <div class="pwa-install-actions">
+        <button type="button" id="pwa-install-btn" class="btn-primary pwa-install-cta">Install</button>
+        <button type="button" id="pwa-install-dismiss" class="icon-mini-btn" aria-label="Dismiss install banner" title="Dismiss">✕</button>
+      </div>
+    </div>
+
     <!-- Friendly Quick-Start Guide -->
     <div class="guide-banner" id="guide-banner">
       <div class="guide-top-row">

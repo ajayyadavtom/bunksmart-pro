@@ -954,7 +954,32 @@
     }
   }
 
+  function toBase64Bytes(content) {
+    const bytes =
+      content instanceof Uint8Array
+        ? content
+        : new TextEncoder().encode(String(content ?? ""));
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
   function downloadTextFile(filename, content, mimeType = "application/json") {
+    if (
+      typeof window !== "undefined" &&
+      window.BunkSmartAndroid &&
+      typeof window.BunkSmartAndroid.saveBase64File === "function"
+    ) {
+      try {
+        const ok = window.BunkSmartAndroid.saveBase64File(filename, mimeType, toBase64Bytes(content));
+        if (ok) return;
+      } catch (e) {
+        // Fall through to standard browser download
+      }
+    }
     if (typeof document === "undefined" || typeof Blob === "undefined" || typeof URL === "undefined") return;
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
@@ -4743,6 +4768,8 @@
         }
         <button type="button" id="download-full-pdf-btn" class="btn-primary">📄 Download Full Report (PDF)</button>
         <button type="button" id="download-full-db-btn" class="btn-secondary">💾 Save Complete Backup (JSON)</button>
+        ${!isRunningAsInstalledApp() ? `<button type="button" id="panel-install-app-btn" class="btn-secondary">📲 Install App on Phone</button>` : ""}
+        ${!isRunningAsInstalledApp() ? `<button type="button" id="panel-download-apk-btn" class="btn-secondary">📦 Download Android (.apk)</button>` : ""}
         ${user ? `<button type="button" id="panel-logout-btn" class="btn-danger">🚪 Logout</button>` : ""}
       </div>
 
@@ -4783,6 +4810,12 @@
 
     const panelLogoutBtn = getEl("panel-logout-btn");
     if (panelLogoutBtn) panelLogoutBtn.onclick = logoutCurrentUser;
+
+    const panelInstallBtn = getEl("panel-install-app-btn");
+    if (panelInstallBtn) panelInstallBtn.onclick = triggerPwaInstall;
+
+    const panelApkBtn = getEl("panel-download-apk-btn");
+    if (panelApkBtn) panelApkBtn.onclick = downloadAndroidApk;
 
     const autoChk = getEl("auto-download-monthly-chk");
     if (autoChk) {
@@ -4983,6 +5016,167 @@
     });
   }
 
+  /* --- PWA INSTALL & SERVICE WORKER --- */
+  const PWA_DISMISS_KEY = "bunksmart_pwa_banner_dismissed_v1";
+  let deferredInstallPrompt = null;
+
+  function isRunningAsInstalledApp() {
+    if (typeof window === "undefined") return false;
+    const standaloneMatch = typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches;
+    const iosStandalone = typeof navigator !== "undefined" && navigator.standalone === true;
+    const androidNative = Boolean(window.BunkSmartAndroid);
+    return Boolean(standaloneMatch || iosStandalone || androidNative);
+  }
+
+  function isIosSafariMobile() {
+    if (typeof navigator === "undefined") return false;
+    const ua = navigator.userAgent || "";
+    return /iphone|ipad|ipod/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
+  }
+
+  function updatePwaInstallUI() {
+    const banner = getEl("pwa-install-banner");
+    const desc = getEl("pwa-install-desc");
+    const cta = getEl("pwa-install-btn");
+    const sidebarBtn = getEl("sidebar-install-btn");
+    const installed = isRunningAsInstalledApp();
+
+    if (sidebarBtn) {
+      sidebarBtn.classList.toggle("hidden", installed);
+    }
+    if (!banner) return;
+
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem(PWA_DISMISS_KEY) === "1";
+    } catch (e) {
+      dismissed = false;
+    }
+
+    if (installed || dismissed) {
+      banner.classList.add("hidden");
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      if (desc) desc.textContent = "Install BunkSmart Pro directly on your phone for offline access.";
+      if (cta) cta.textContent = "Install";
+      banner.classList.remove("hidden");
+    } else if (isIosSafariMobile()) {
+      if (desc) desc.textContent = "Tap Share (⬆) in Safari, then choose Add to Home Screen.";
+      if (cta) cta.textContent = "How to Add";
+      banner.classList.remove("hidden");
+    }
+  }
+
+  async function triggerPwaInstall() {
+    if (isRunningAsInstalledApp()) {
+      showToast("BunkSmart Pro is already installed on your phone!", "info");
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try {
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          showToast("Installing BunkSmart Pro to your phone...", "success");
+        }
+      } catch (e) {
+        // Ignore prompt cancellation errors
+      }
+      deferredInstallPrompt = null;
+      updatePwaInstallUI();
+      return;
+    }
+
+    if (isIosSafariMobile()) {
+      showToast("In Safari: tap the Share button (⬆) at the bottom, then tap 'Add to Home Screen'.", "info");
+      return;
+    }
+
+    const isInsecureHttp =
+      typeof location !== "undefined" &&
+      location.protocol === "http:" &&
+      location.hostname !== "localhost" &&
+      location.hostname !== "127.0.0.1";
+    if (isInsecureHttp) {
+      showToast("Open your HTTPS URL (e.g. Vercel) in Chrome so Chrome can install the full app instead of a shortcut.", "info");
+      return;
+    }
+
+    showToast("In Chrome menu (⋮), tap 'Install app' (if you see 'Create shortcut', wait 2-3s and reload over HTTPS).", "info");
+  }
+
+  async function downloadAndroidApk() {
+    if (typeof fetch !== "function" || typeof document === "undefined") return;
+    try {
+      const resp = await fetch("./downloads/BunkSmartPro.apk", { method: "HEAD" });
+      if (resp.ok) {
+        const a = document.createElement("a");
+        a.href = "./downloads/BunkSmartPro.apk";
+        a.download = "BunkSmartPro.apk";
+        a.click();
+        showToast("Downloading BunkSmartPro.apk...", "success");
+        return;
+      }
+    } catch (e) {
+      // Fall through to build instructions
+    }
+    showToast("APK not built on server yet. Push to GitHub to auto-build BunkSmartPro.apk via Actions, or build android/ in Android Studio.", "info");
+  }
+
+  function initPwaInstall() {
+    const isHttpOrigin =
+      typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:");
+    if (isHttpOrigin && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {
+        // Ignore service worker registration errors in unsupported contexts
+      });
+    }
+
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updatePwaInstallUI();
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        updatePwaInstallUI();
+        if (getEl("phone-storage-panel")) renderPhoneStoragePanel();
+        showToast("BunkSmart Pro installed on your phone!", "success");
+      });
+    }
+
+    const cta = getEl("pwa-install-btn");
+    if (cta) cta.addEventListener("click", triggerPwaInstall);
+
+    const sidebarInstallBtn = getEl("sidebar-install-btn");
+    if (sidebarInstallBtn) {
+      sidebarInstallBtn.addEventListener("click", () => {
+        const closeBtn = getEl("sidebar-close");
+        if (closeBtn && typeof closeBtn.click === "function") closeBtn.click();
+        triggerPwaInstall();
+      });
+    }
+
+    const dismissBtn = getEl("pwa-install-dismiss");
+    if (dismissBtn) {
+      dismissBtn.addEventListener("click", () => {
+        try {
+          localStorage.setItem(PWA_DISMISS_KEY, "1");
+        } catch (e) {
+          // Ignore storage error
+        }
+        updatePwaInstallUI();
+      });
+    }
+
+    updatePwaInstallUI();
+  }
+
   /* --- INIT --- */
   function init() {
     initTheme();
@@ -4992,6 +5186,7 @@
     initChatAssistant();
     initSupportSection();
     initStudentLogin();
+    initPwaInstall();
     requestPersistentPhoneStorage();
     renderAll();
 
