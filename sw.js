@@ -1,16 +1,16 @@
-const CACHE_NAME = "bunksmart-pro-shell-v2";
+const CACHE_NAME = "bunksmart-pro-shell-v3";
 const CORE_ASSETS = [
-  "./",
-  "./index.html",
-  "./styles.css",
-  "./app.js",
-  "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "/",
+  "/index.html",
+  "/styles.css",
+  "/app.js",
+  "/manifest.webmanifest",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png"
 ];
 const OPTIONAL_ASSETS = [
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  "/icons/icon-maskable-512.png",
+  "/icons/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -18,7 +18,7 @@ self.addEventListener("install", (event) => {
     caches
       .open(CACHE_NAME)
       .then(async (cache) => {
-        await cache.addAll(CORE_ASSETS);
+        await Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)));
         await Promise.allSettled(OPTIONAL_ASSETS.map((url) => cache.add(url)));
       })
       .then(() => self.skipWaiting())
@@ -49,13 +49,15 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => {
         if (cached) return cached;
-        return fetch(req).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        });
+        return fetch(req)
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            }
+            return res;
+          })
+          .catch(() => new Response("", { status: 404 }));
       })
     );
     return;
@@ -70,10 +72,14 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() =>
-        caches
-          .match(req, { ignoreSearch: true })
-          .then((cached) => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
-      )
+      .catch(async () => {
+        const cached = await caches.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+        if (req.mode === "navigate") {
+          const fallback = (await caches.match("/index.html")) || (await caches.match("/"));
+          if (fallback) return fallback;
+        }
+        return new Response("Offline", { status: 503, statusText: "Offline" });
+      })
   );
 });

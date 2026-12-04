@@ -4758,6 +4758,11 @@
           <div class="phone-db-stat-val">${escapeHtml(mongoSyncStatus.connected ? mongoSyncStatus.label : lastFileSyncStatus)}${phonePersistGranted && !mongoSyncStatus.connected ? " (Persistent)" : ""}</div>
           <div class="saved-user-meta">${escapeHtml(mongoSyncStatus.label)}</div>
         </div>
+        <div class="phone-db-stat">
+          <div class="phone-db-stat-lbl">App Install Status</div>
+          <div class="phone-db-stat-val">${isRunningAsInstalledApp() ? "Installed App" : pwaDiagState.checked ? (pwaDiagState.errorCount === 0 ? "Ready (0 errors)" : `${pwaDiagState.errorCount} error(s)`) : "Checking..."}</div>
+          <div class="saved-user-meta">${escapeHtml(pwaDiagState.errors[0] || (deferredInstallPrompt ? "Tap Install App on Phone" : "HTTPS + SW + Icons"))}</div>
+        </div>
       </div>
 
       <div class="data-actions" style="margin-bottom: 12px;">
@@ -5019,6 +5024,62 @@
   /* --- PWA INSTALL & SERVICE WORKER --- */
   const PWA_DISMISS_KEY = "bunksmart_pwa_banner_dismissed_v1";
   let deferredInstallPrompt = null;
+  let pwaDiagState = { checked: false, errorCount: 0, errors: [] };
+
+  async function runPwaDiagnostics() {
+    const errors = [];
+    const isSecure =
+      typeof location === "undefined" ||
+      location.protocol === "https:" ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1";
+
+    if (typeof location !== "undefined" && location.protocol !== "file:" && !isSecure) {
+      errors.push("Needs HTTPS URL (open via Vercel HTTPS, not http:// IP)");
+    }
+
+    if (typeof fetch === "function" && typeof location !== "undefined" && location.protocol !== "file:") {
+      try {
+        const manRes = await fetch("/manifest.webmanifest", { cache: "no-store" });
+        if (!manRes.ok) {
+          errors.push(`manifest.webmanifest HTTP ${manRes.status}`);
+        } else {
+          const manifest = await manRes.json();
+          const icons = Array.isArray(manifest?.icons) ? manifest.icons : [];
+          if (icons.length === 0) {
+            errors.push("No icons listed in manifest.webmanifest");
+          } else {
+            for (const ic of icons) {
+              if (!ic?.src) continue;
+              const icRes = await fetch(ic.src, { method: "HEAD", cache: "no-store" });
+              if (!icRes.ok) {
+                errors.push(`Missing icon ${ic.src} (HTTP ${icRes.status})`);
+              }
+            }
+          }
+        }
+      } catch (e) {
+        errors.push("Cannot load manifest.webmanifest");
+      }
+    }
+
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof location !== "undefined" && location.protocol !== "file:") {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration("/");
+        if (!reg) {
+          errors.push("Service worker /sw.js not active yet");
+        }
+      } catch (e) {
+        errors.push("Service worker check failed");
+      }
+    }
+
+    pwaDiagState = { checked: true, errorCount: errors.length, errors };
+    if (typeof document !== "undefined" && getEl("phone-storage-panel")) {
+      renderPhoneStoragePanel();
+    }
+    return pwaDiagState;
+  }
 
   function isRunningAsInstalledApp() {
     if (typeof window === "undefined") return false;
@@ -5095,17 +5156,13 @@
       return;
     }
 
-    const isInsecureHttp =
-      typeof location !== "undefined" &&
-      location.protocol === "http:" &&
-      location.hostname !== "localhost" &&
-      location.hostname !== "127.0.0.1";
-    if (isInsecureHttp) {
-      showToast("Open your HTTPS URL (e.g. Vercel) in Chrome so Chrome can install the full app instead of a shortcut.", "info");
+    const diag = await runPwaDiagnostics();
+    if (diag.errorCount > 0) {
+      showToast(`Install blocked (${diag.errorCount} error${diag.errorCount === 1 ? "" : "s"}): ${diag.errors[0]}`, "error");
       return;
     }
 
-    showToast("In Chrome menu (⋮), tap 'Install app' (if you see 'Create shortcut', wait 2-3s and reload over HTTPS).", "info");
+    showToast("In Chrome menu (⋮), tap 'Install app' (Wait 2-3s after reload if Chrome only shows 'Create shortcut').", "info");
   }
 
   async function downloadAndroidApk() {
@@ -5130,9 +5187,14 @@
     const isHttpOrigin =
       typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:");
     if (isHttpOrigin && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {
-        // Ignore service worker registration errors in unsupported contexts
-      });
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/" })
+        .then(() => runPwaDiagnostics())
+        .catch(() => {
+          runPwaDiagnostics();
+        });
+    } else {
+      runPwaDiagnostics();
     }
 
     if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
