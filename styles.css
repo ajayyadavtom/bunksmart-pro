@@ -18,24 +18,6 @@
   --neutral-bg: #e2e8f0;
   --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
   --radius: 16px;
-  --glass-bar-bg: rgba(255, 255, 255, 0.58);
-  --glass-bar-border: rgba(255, 255, 255, 0.72);
-  --glass-dock-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(226, 238, 255, 0.11) 52%, rgba(255, 255, 255, 0.22));
-  --glass-dock-border: rgba(255, 255, 255, 0.84);
-  --glass-dock-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.12) 40%, rgba(255, 255, 255, 0.02) 100%);
-  --glass-dock-shadow:
-    0 20px 50px rgba(15, 23, 42, 0.18),
-    0 4px 16px rgba(79, 70, 229, 0.09),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -1.5px 3px rgba(79, 70, 229, 0.08);
-  --glass-pill-hover: rgba(255, 255, 255, 0.34);
-  --glass-pill-active-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.24) 55%, rgba(224, 231, 255, 0.40) 100%);
-  --glass-pill-active-border: rgba(255, 255, 255, 0.95);
-  --glass-pill-active-shadow:
-    0 8px 22px rgba(79, 70, 229, 0.16),
-    0 2px 6px rgba(15, 23, 42, 0.08),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
-    inset 0 -1px 2px rgba(79, 70, 229, 0.12);
 }
 
 html.dark {
@@ -57,24 +39,6 @@ html.dark {
   --neutral: #cbd5e1;
   --neutral-bg: #334155;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --glass-bar-bg: rgba(17, 24, 39, 0.56);
-  --glass-bar-border: rgba(255, 255, 255, 0.14);
-  --glass-dock-bg: linear-gradient(145deg, rgba(36, 45, 66, 0.34), rgba(12, 17, 29, 0.20) 52%, rgba(30, 41, 59, 0.28));
-  --glass-dock-border: rgba(255, 255, 255, 0.26);
-  --glass-dock-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0) 100%);
-  --glass-dock-shadow:
-    0 22px 54px rgba(0, 0, 0, 0.62),
-    0 4px 16px rgba(129, 140, 248, 0.12),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.38),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.10);
-  --glass-pill-hover: rgba(255, 255, 255, 0.10);
-  --glass-pill-active-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(129, 140, 248, 0.16) 58%, rgba(255, 255, 255, 0.10) 100%);
-  --glass-pill-active-border: rgba(255, 255, 255, 0.42);
-  --glass-pill-active-shadow:
-    0 8px 22px rgba(0, 0, 0, 0.46),
-    0 0 14px rgba(129, 140, 248, 0.18),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.44),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.10);
 }
 
 * {
@@ -116,11 +80,9 @@ body {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--glass-bar-bg);
-  border-bottom: 1px solid var(--glass-bar-border);
-  backdrop-filter: blur(22px) saturate(210%);
-  -webkit-backdrop-filter: blur(22px) saturate(210%);
-  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
 }
 
 .topbar-inner {
@@ -247,51 +209,30 @@ body {
 .top-tabs {
   display: none;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--glass-dock-bg);
-  border: 1px solid var(--glass-dock-border);
-  backdrop-filter: blur(28px) saturate(240%);
-  -webkit-backdrop-filter: blur(28px) saturate(240%);
-  box-shadow: var(--glass-dock-shadow);
+  gap: 6px;
 }
 
 .top-tab {
-  border: 1px solid transparent;
+  border: none;
   background: transparent;
   color: var(--text-muted);
   font-weight: 600;
   font-size: 13px;
-  padding: 7px 12px;
-  border-radius: 999px;
+  padding: 8px 10px;
+  border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .top-tab:hover {
-  background: var(--glass-pill-hover);
-  border-color: var(--glass-dock-border);
+  background: var(--surface-soft);
   color: var(--text);
 }
 
-.top-tab:active {
-  transform: scale(0.96);
-}
-
 .top-tab.active {
-  background: var(--glass-pill-active-bg);
-  border-color: var(--glass-pill-active-border);
-  box-shadow: var(--glass-pill-active-shadow);
-  backdrop-filter: blur(18px) saturate(210%);
-  -webkit-backdrop-filter: blur(18px) saturate(210%);
+  background: var(--primary-soft);
   color: var(--primary);
-  font-weight: 700;
-}
-
-html.dark .top-tab.active {
-  color: #ffffff;
 }
 
 .topbar-actions {
@@ -361,10 +302,8 @@ html.dark .top-tab.active {
   left: 0;
   bottom: 0;
   width: 270px;
-  background: var(--glass-bar-bg);
-  border-right: 1px solid var(--glass-dock-border);
-  backdrop-filter: blur(26px) saturate(210%);
-  -webkit-backdrop-filter: blur(26px) saturate(210%);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
   z-index: 50;
   padding: 18px;
   display: flex;
@@ -392,34 +331,26 @@ html.dark .top-tab.active {
 .nav-item {
   width: 100%;
   text-align: left;
-  border: 1px solid transparent;
+  border: none;
   background: transparent;
   color: var(--text);
   font-size: 15px;
   font-weight: 600;
   padding: 11px 14px;
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
-  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
 }
 
 .nav-item:hover {
-  background: var(--glass-pill-hover);
-  border-color: var(--glass-dock-border);
+  background: var(--surface-soft);
 }
 
 .nav-item.active {
-  background: var(--glass-pill-active-bg);
-  border-color: var(--glass-pill-active-border);
-  box-shadow: var(--glass-pill-active-shadow);
+  background: var(--primary-soft);
   color: var(--primary);
-}
-
-html.dark .nav-item.active {
-  color: #ffffff;
 }
 
 /* Main Layout */
@@ -1595,7 +1526,7 @@ html.dark .rc-cancel {
   color: var(--text);
 }
 
-/* Mobile Bottom Nav — Liquid Glass Floating Dock (60/120fps GPU-Only Auto-Compact) */
+/* Mobile Bottom Nav — iPhone 17 Liquid Glass Floating Dock (60/120fps GPU-Only Auto-Compact) */
 .mobile-bottom-nav {
   position: fixed;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
@@ -1603,12 +1534,16 @@ html.dark .rc-cancel {
   right: 12px;
   max-width: 446px;
   margin: 0 auto;
-  background: var(--glass-dock-bg);
-  border: 1px solid var(--glass-dock-border);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(240, 246, 255, 0.16));
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 999px;
-  backdrop-filter: blur(36px) saturate(260%);
-  -webkit-backdrop-filter: blur(36px) saturate(260%);
-  box-shadow: var(--glass-dock-shadow);
+  backdrop-filter: blur(28px) saturate(245%);
+  -webkit-backdrop-filter: blur(28px) saturate(245%);
+  box-shadow:
+    0 20px 50px rgba(15, 23, 42, 0.22),
+    0 4px 14px rgba(15, 23, 42, 0.08),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.42);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
@@ -1628,7 +1563,21 @@ html.dark .rc-cancel {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: var(--glass-dock-sheen);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.1) 42%, rgba(255, 255, 255, 0) 100%);
+}
+
+html.dark .mobile-bottom-nav {
+  background: linear-gradient(145deg, rgba(30, 36, 52, 0.36), rgba(10, 14, 24, 0.24));
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.65),
+    0 4px 14px rgba(0, 0, 0, 0.36),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.14);
+}
+
+html.dark .mobile-bottom-nav::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0) 100%);
 }
 
 /* Compact smaller stage when idle / not pressing — pure GPU transform, zero reflow */
@@ -1648,7 +1597,7 @@ html.dark .rc-cancel {
   border: 1px solid transparent;
   background: transparent;
   color: var(--text);
-  opacity: 0.78;
+  opacity: 0.76;
   font-family: inherit;
   font-size: 10px;
   font-weight: 700;
@@ -1664,16 +1613,9 @@ html.dark .rc-cancel {
   gap: 3px;
   transition:
     transform 0.18s cubic-bezier(0.22, 1.18, 0.36, 1),
-    background 0.18s ease,
-    box-shadow 0.18s ease,
+    background-color 0.18s ease,
     opacity 0.18s ease,
     border-color 0.18s ease;
-}
-
-.mobile-nav-btn:hover {
-  opacity: 0.96;
-  background: var(--glass-pill-hover);
-  border-color: var(--glass-dock-border);
 }
 
 .mobile-nav-btn span {
@@ -1700,11 +1642,11 @@ html.dark .rc-cancel {
 .mobile-nav-btn.active {
   opacity: 1;
   color: #0f172a;
-  background: var(--glass-pill-active-bg);
-  backdrop-filter: blur(20px) saturate(220%);
-  -webkit-backdrop-filter: blur(20px) saturate(220%);
-  border-color: var(--glass-pill-active-border);
-  box-shadow: var(--glass-pill-active-shadow);
+  background: rgba(255, 255, 255, 0.76);
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 6px 18px rgba(15, 23, 42, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
 }
 
 html.dark .mobile-nav-btn {
@@ -1713,9 +1655,11 @@ html.dark .mobile-nav-btn {
 
 html.dark .mobile-nav-btn.active {
   color: #ffffff;
-  background: var(--glass-pill-active-bg);
-  border-color: var(--glass-pill-active-border);
-  box-shadow: var(--glass-pill-active-shadow);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.42),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.38);
 }
 
 .mobile-nav-btn.active .nav-svg-fill {
