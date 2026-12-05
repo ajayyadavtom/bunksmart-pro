@@ -1482,6 +1482,17 @@
       toggleBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
       toggleBtn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
     }
+
+    // Keep the browser/PWA chrome in step with the in-app theme.
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute("content", isDark ? "#111827" : "#ffffff");
+    }
+    const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+    if (schemeMeta) {
+      schemeMeta.setAttribute("content", isDark ? "dark" : "light");
+    }
   }
 
   function initTheme() {
