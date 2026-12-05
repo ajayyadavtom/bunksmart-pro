@@ -1485,9 +1485,9 @@
 
     // Keep the browser/PWA chrome in step with the in-app theme.
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const themeMeta = getEl("meta-theme-color") || document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute("content", isDark ? "#111827" : "#ffffff");
+      themeMeta.setAttribute("content", isDark ? "#0c0d10" : "#ffffff");
     }
     const schemeMeta = document.querySelector('meta[name="color-scheme"]');
     if (schemeMeta) {
@@ -1693,7 +1693,7 @@
         canBunk: 0,
         mustAttend: Infinity,
         shortText: "100% unreachable",
-        detailText: `Burned ${burned} ${burned === 1 ? "class" : "classes"}. Lower your target below 100% to see recovery steps.`
+        detailText: `Bunked ${burned} ${burned === 1 ? "class" : "classes"}. Lower your target below 100% to see recovery steps.`
       };
     }
 
@@ -1709,7 +1709,7 @@
           canBunk: 0,
           mustAttend: 0,
           shortText: "Right on target",
-          detailText: `You're at ${pct.toFixed(1)}% (burned ${burned}). Attend the next class to build a buffer.`
+          detailText: `You're at ${pct.toFixed(1)}% (bunked ${burned}). Attend the next class to build a buffer.`
         };
       }
       return {
@@ -2871,7 +2871,7 @@
       overallBanner.innerHTML =
         totalHeld === 0
           ? `<strong>Getting started:</strong> Mark classes in <em>Daily Roll Call</em> to see how many classes you can safely skip.`
-          : `<strong>Overall (${totalAttended}/${totalHeld}, burned ${overallAnalysis.burned}):</strong> ${escapeHtml(overallAnalysis.detailText)}`;
+          : `<strong>Overall (${totalAttended}/${totalHeld}, bunked ${overallAnalysis.burned}):</strong> ${escapeHtml(overallAnalysis.detailText)}`;
     }
   }
 
@@ -3882,7 +3882,7 @@
     return [
       `What is my attendance in ${sub1}?`,
       `How many classes can I bunk in ${sub2}?`,
-      "How many classes have I burned?",
+      "How many classes have I bunked?",
       "Can I bunk today?",
       "Show overall summary"
     ];
@@ -4212,7 +4212,7 @@
             <g>
               <text x="4" y="${y + 16}" font-size="12" fill="currentColor" font-weight="${r.subject === "Overall" ? "700" : "500"}">${escapeHtml(label)}</text>
               <rect x="${labelWidth}" y="${y + 4}" width="${wAtt.toFixed(1)}" height="16" rx="3" fill="#10b981"><title>Attended: ${r.attended}</title></rect>
-              <rect x="${(labelWidth + wAtt).toFixed(1)}" y="${y + 4}" width="${wBurn.toFixed(1)}" height="16" rx="3" fill="#ef4444"><title>Burned: ${r.burned}</title></rect>
+              <rect x="${(labelWidth + wAtt).toFixed(1)}" y="${y + 4}" width="${wBurn.toFixed(1)}" height="16" rx="3" fill="#ef4444"><title>Bunked: ${r.burned}</title></rect>
               ${wSafe > 0 ? `<rect x="${(labelWidth + wAtt + wBurn).toFixed(1)}" y="${y + 4}" width="${wSafe.toFixed(1)}" height="16" rx="3" fill="#6366f1" opacity="0.75"><title>Safe to bunk: ${r.canBunk}</title></rect>` : ""}
               <text x="${labelWidth + barMaxWidth + 8}" y="${y + 16}" font-size="11" fill="currentColor">${escapeHtml(summary)}</text>
             </g>
@@ -4221,9 +4221,9 @@
         .join("");
 
       return `
-        <svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px;display:block;" role="img" aria-label="Attended, Burned, and Safe Bunk Counts Chart">
+        <svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px;display:block;" role="img" aria-label="Attended, Bunked, and Safe Bunk Counts Chart">
           <text x="${labelWidth}" y="14" font-size="11" fill="#10b981">■ Attended</text>
-          <text x="${labelWidth + 75}" y="14" font-size="11" fill="#ef4444">■ Burned</text>
+          <text x="${labelWidth + 75}" y="14" font-size="11" fill="#ef4444">■ Bunked</text>
           <text x="${labelWidth + 140}" y="14" font-size="11" fill="#6366f1">■ Safe to Bunk</text>
           ${bars}
         </svg>
@@ -4320,7 +4320,7 @@
     const firstSub = metrics.subjects[0]?.subject || "OS";
     const starterPrompts = [
       "How many classes can I bunk?",
-      "How many classes have I burned?",
+      "How many classes have I bunked?",
       "Can I bunk today?",
       `What if I bunk 2 in ${firstSub}?`
     ];
@@ -4440,13 +4440,13 @@
         <div class="chat-kpi-card">
           <div class="chat-kpi-lbl">Safe Skips</div>
           <div class="chat-kpi-val">${ov.canBunk}</div>
-          <div class="chat-kpi-sub">${ov.mustAttend > 0 && Number.isFinite(ov.mustAttend) ? `Need next ${ov.mustAttend}` : `Burned ${ov.burned} total`}</div>
+          <div class="chat-kpi-sub">${ov.mustAttend > 0 && Number.isFinite(ov.mustAttend) ? `Need next ${ov.mustAttend}` : `Bunked ${ov.burned} total`}</div>
         </div>
       </div>
 
       <div class="chat-chart-toggle">
         <button type="button" class="ai-tab-btn ${aiBoardChartMode === "percentage" ? "active" : ""}" onclick="setChatChartMode('percentage')">% vs Target</button>
-        <button type="button" class="ai-tab-btn ${aiBoardChartMode === "counts" ? "active" : ""}" onclick="setChatChartMode('counts')">Attended / Burned</button>
+        <button type="button" class="ai-tab-btn ${aiBoardChartMode === "counts" ? "active" : ""}" onclick="setChatChartMode('counts')">Attended / Bunked</button>
       </div>
 
       <div class="chat-chart-box">${buildAiChartSvg(metrics, aiBoardChartMode)}</div>

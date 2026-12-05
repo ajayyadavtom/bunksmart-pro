@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" id="meta-theme-color" content="#ffffff">
   <meta name="color-scheme" content="light dark">
   <script>
     (function () {
@@ -11,9 +11,10 @@
         var saved = localStorage.getItem("bunksmart_theme");
         var dark = saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
         var root = document.documentElement;
+        root.classList.toggle("dark", dark);
         root.style.colorScheme = dark ? "dark" : "light";
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", dark ? "#111827" : "#ffffff");
+        var meta = document.getElementById("meta-theme-color");
+        if (meta) meta.setAttribute("content", dark ? "#0c0d10" : "#ffffff");
         var scheme = document.querySelector('meta[name="color-scheme"]');
         if (scheme) scheme.setAttribute("content", dark ? "dark" : "light");
       } catch (e) {}
@@ -21,14 +22,15 @@
   </script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="BunkSmart">
   <title>BunkSmart Pro — Attendance &amp; Grade Planner</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="shortcut icon" type="image/png" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="/manifest.webmanifest?v=6">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=2">
+  <link rel="shortcut icon" type="image/png" href="/icons/icon-192.png?v=2">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <!-- Top Bar -->

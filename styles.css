@@ -18,15 +18,33 @@
   --neutral-bg: #e2e8f0;
   --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
   --radius: 16px;
+  --glass-bar-bg: rgba(255, 255, 255, 0.78);
+  --glass-bar-border: rgba(15, 23, 42, 0.08);
+  --glass-dock-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(241, 245, 249, 0.50) 100%);
+  --glass-dock-border: rgba(255, 255, 255, 0.92);
+  --glass-dock-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.16) 42%, rgba(255, 255, 255, 0) 100%);
+  --glass-dock-shadow:
+    0 18px 44px rgba(15, 23, 42, 0.16),
+    0 4px 12px rgba(15, 23, 42, 0.06),
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.05);
+  --glass-pill-hover: rgba(15, 23, 42, 0.05);
+  --glass-pill-active-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.84) 100%);
+  --glass-pill-active-border: rgba(255, 255, 255, 0.98);
+  --glass-pill-active-shadow:
+    0 6px 16px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1);
 }
 
 html.dark {
-  --bg: #0b1120;
-  --surface: #111827;
-  --surface-soft: #1e293b;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --border: #1f2937;
+  --bg: #0c0d10;
+  --surface: #14161b;
+  --surface-soft: #1d2027;
+  --text: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border: #262932;
   --primary: #818cf8;
   --primary-hover: #6366f1;
   --primary-soft: rgba(129, 140, 248, 0.16);
@@ -36,9 +54,25 @@ html.dark {
   --warning-bg: rgba(245, 158, 11, 0.18);
   --danger: #fb7185;
   --danger-bg: rgba(244, 63, 94, 0.18);
-  --neutral: #cbd5e1;
-  --neutral-bg: #334155;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --neutral: #d1d5db;
+  --neutral-bg: #2e323d;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  --glass-bar-bg: rgba(12, 13, 16, 0.78);
+  --glass-bar-border: rgba(255, 255, 255, 0.09);
+  --glass-dock-bg: linear-gradient(160deg, rgba(36, 38, 46, 0.68) 0%, rgba(16, 17, 22, 0.60) 100%);
+  --glass-dock-border: rgba(255, 255, 255, 0.18);
+  --glass-dock-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0) 100%);
+  --glass-dock-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.62),
+    0 4px 14px rgba(0, 0, 0, 0.36),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.24),
+    inset 0 -1px 1.5px rgba(0, 0, 0, 0.40);
+  --glass-pill-hover: rgba(255, 255, 255, 0.08);
+  --glass-pill-active-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.11) 100%);
+  --glass-pill-active-border: rgba(255, 255, 255, 0.28);
+  --glass-pill-active-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.44),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.34);
 }
 
 * {
@@ -55,7 +89,7 @@ textarea {
 }
 
 html {
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
@@ -63,13 +97,12 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
   transition: background-color 0.2s ease, color 0.2s ease;
-  overscroll-behavior-y: none;
 }
 
 .hidden {
@@ -92,10 +125,11 @@ body {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--glass-bar-bg);
+  border-bottom: 1px solid var(--glass-bar-border);
   padding-top: env(safe-area-inset-top, 0px);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
 }
 
 .topbar-inner {
@@ -220,32 +254,63 @@ body {
 }
 
 .top-tabs {
+  position: relative;
   display: none;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--glass-dock-bg);
+  border: 1px solid var(--glass-dock-border);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--glass-dock-shadow);
+  overflow: hidden;
+}
+
+.top-tabs::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--glass-dock-sheen);
 }
 
 .top-tab {
-  border: none;
+  position: relative;
+  z-index: 1;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-weight: 600;
   font-size: 13px;
-  padding: 8px 10px;
-  border-radius: 10px;
+  padding: 7px 12px;
+  border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease, transform 0.12s ease;
 }
 
 .top-tab:hover {
-  background: var(--surface-soft);
+  background: var(--glass-pill-hover);
   color: var(--text);
 }
 
+.top-tab:active {
+  transform: scale(0.96);
+}
+
 .top-tab.active {
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--glass-pill-active-bg);
+  border-color: var(--glass-pill-active-border);
+  box-shadow: var(--glass-pill-active-shadow);
+  color: var(--text);
+  font-weight: 700;
+}
+
+html.dark .top-tab.active {
+  color: #ffffff;
 }
 
 .topbar-actions {
@@ -315,8 +380,10 @@ body {
   left: 0;
   bottom: 0;
   width: 270px;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  background: var(--glass-bar-bg);
+  border-right: 1px solid var(--glass-bar-border);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
   z-index: 50;
   padding: calc(18px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px));
   display: flex;
@@ -344,26 +411,33 @@ body {
 .nav-item {
   width: 100%;
   text-align: left;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text);
   font-size: 15px;
   font-weight: 600;
   padding: 11px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
 }
 
 .nav-item:hover {
-  background: var(--surface-soft);
+  background: var(--glass-pill-hover);
 }
 
 .nav-item.active {
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--glass-pill-active-bg);
+  border-color: var(--glass-pill-active-border);
+  box-shadow: var(--glass-pill-active-shadow);
+  color: var(--text);
+}
+
+html.dark .nav-item.active {
+  color: #ffffff;
 }
 
 /* Main Layout */
@@ -1539,30 +1613,44 @@ html.dark .rc-cancel {
   color: var(--text);
 }
 
-/* Mobile Bottom Nav — solid, edge-to-edge, safe-area aware */
+/* Mobile Bottom Nav — iPhone Liquid Glass Floating Dock (Neutral Chrome, 60/120fps Auto-Compact) */
 .mobile-bottom-nav {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  right: 12px;
+  max-width: 446px;
+  margin: 0 auto;
+  background: var(--glass-dock-bg);
+  border: 1px solid var(--glass-dock-border);
+  border-radius: 999px;
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  box-shadow: var(--glass-dock-shadow);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 2px;
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  gap: 4px;
+  padding: 6px;
   z-index: 35;
-  box-shadow: none;
+  overflow: hidden;
+  transform-origin: center bottom;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 1.15, 0.36, 1);
 }
 
-html.dark .mobile-bottom-nav {
-  background: var(--surface);
-  border-top-color: var(--border);
+.mobile-bottom-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--glass-dock-sheen);
 }
 
-/* Keep the dock stable; no shrink/floating transform */
+/* Compact smaller stage when idle / scrolling down — pure GPU transform, zero reflow */
 .mobile-bottom-nav.is-compact {
-  transform: none;
+  transform: translate3d(0, 4px, 0) scale(0.76);
 }
 
 @media (min-width: 1024px) {
@@ -1577,14 +1665,14 @@ html.dark .mobile-bottom-nav {
   border: 1px solid transparent;
   background: transparent;
   color: var(--text);
-  opacity: 0.76;
+  opacity: 0.78;
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
   letter-spacing: -0.01em;
-  min-height: 46px;
+  min-height: 48px;
   padding: 6px 4px;
-  border-radius: 8px;
+  border-radius: 999px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -1593,9 +1681,15 @@ html.dark .mobile-bottom-nav {
   gap: 3px;
   transition:
     transform 0.18s cubic-bezier(0.22, 1.18, 0.36, 1),
-    background-color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease,
     opacity 0.18s ease,
     border-color 0.18s ease;
+}
+
+.mobile-nav-btn:hover {
+  opacity: 0.96;
+  background: var(--glass-pill-hover);
 }
 
 .mobile-nav-btn span {
@@ -1621,21 +1715,21 @@ html.dark .mobile-bottom-nav {
 
 .mobile-nav-btn.active {
   opacity: 1;
-  color: var(--primary);
-  background: var(--surface-soft);
-  border-color: transparent;
-  box-shadow: none;
+  color: #0f172a;
+  background: var(--glass-pill-active-bg);
+  border-color: var(--glass-pill-active-border);
+  box-shadow: var(--glass-pill-active-shadow);
 }
 
 html.dark .mobile-nav-btn {
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.86);
 }
 
 html.dark .mobile-nav-btn.active {
-  color: var(--primary);
-  background: var(--surface-soft);
-  border-color: transparent;
-  box-shadow: none;
+  color: #ffffff;
+  background: var(--glass-pill-active-bg);
+  border-color: var(--glass-pill-active-border);
+  box-shadow: var(--glass-pill-active-shadow);
 }
 
 .mobile-nav-btn.active .nav-svg-fill {
@@ -1643,19 +1737,19 @@ html.dark .mobile-nav-btn.active {
 }
 
 .mobile-nav-btn.active .nav-svg-inner {
-  stroke: var(--surface);
+  stroke: #ffffff;
 }
 
 html.dark .mobile-nav-btn.active .nav-svg-inner {
-  stroke: var(--surface);
+  stroke: rgba(20, 22, 28, 0.94);
 }
 
 .mobile-nav-btn.active .nav-svg-inner-dot {
-  fill: var(--surface);
+  fill: #ffffff;
 }
 
 html.dark .mobile-nav-btn.active .nav-svg-inner-dot {
-  fill: var(--surface);
+  fill: rgba(20, 22, 28, 0.94);
 }
 
 /* Toast */
