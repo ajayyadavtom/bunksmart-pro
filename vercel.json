@@ -1,7 +1,4 @@
 {
-  "rewrites": [
-    { "source": "/favicon.ico", "destination": "/icons/icon-192.png" }
-  ],
   "headers": [
     {
       "source": "/manifest.webmanifest",
