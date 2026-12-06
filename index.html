@@ -10,7 +10,9 @@
       try {
         var saved = localStorage.getItem("bunksmart_theme");
         var dark = saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        var root = document.documentElement;
+        if (dark) root.classList.add("dark");
+        root.style.colorScheme = dark ? "dark" : "light";
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", dark ? "#1c2022" : "#fbf8f1");
         var scheme = document.querySelector('meta[name="color-scheme"]');
@@ -21,7 +23,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BunkSmart">
   <title>BunkSmart Pro — Attendance &amp; Grade Planner</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="shortcut icon" type="image/png" href="icons/icon-192.png">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='14' fill='%232f5d50'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23fbf8f1' font-family='Georgia,serif' font-weight='700' font-size='46'>BS</text></svg>">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -76,11 +83,27 @@
       <button type="button" class="nav-item" data-view="settings" onclick="switchView('settings')">Setup &amp; Timetable</button>
       <button type="button" class="nav-item" data-view="support" onclick="switchView('support')">Help &amp; Support</button>
       <button type="button" id="sidebar-chat-btn" class="nav-item">Assistant</button>
+      <button type="button" id="sidebar-install-btn" class="nav-item">Install App on Phone</button>
     </nav>
     <p class="helper-text">All your data stays privately saved in this browser—no account needed.</p>
   </aside>
 
   <main class="app-container">
+    <!-- Install App Banner (shown on mobile browsers when installable) -->
+    <div id="pwa-install-banner" class="pwa-install-banner hidden">
+      <div class="pwa-install-info">
+        <img src="icons/icon-192.png" alt="BunkSmart Pro" class="pwa-install-icon" width="36" height="36" onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%234f46e5%22/><text x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22800%22 font-size=%2244%22>BS</text></svg>';">
+        <div>
+          <strong>Install BunkSmart App</strong>
+          <p id="pwa-install-desc">Add to your phone home screen for offline access.</p>
+        </div>
+      </div>
+      <div class="pwa-install-actions">
+        <button type="button" id="pwa-install-btn" class="btn-primary pwa-install-cta">Install</button>
+        <button type="button" id="pwa-install-dismiss" class="icon-mini-btn" aria-label="Dismiss install banner" title="Dismiss">✕</button>
+      </div>
+    </div>
+
     <!-- Friendly Quick-Start Guide -->
     <div class="guide-banner" id="guide-banner">
       <div class="guide-top-row">
@@ -429,21 +452,41 @@
     </section>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (iPhone Liquid Glass Dock) -->
   <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
     <button type="button" class="mobile-nav-btn active" data-view="home" onclick="switchView('home')">
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path class="nav-svg-fill" d="M3.5 10.6 12 3.8l8.5 6.8V19a2 2 0 0 1-2 2h-4.2v-5.4a2.3 2.3 0 0 0-4.6 0V21H5.5a2 2 0 0 1-2-2v-8.4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+      </svg>
       <span>Home</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-view="rollcall" onclick="switchView('rollcall')">
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect class="nav-svg-fill" x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" stroke-width="1.9"/>
+        <path class="nav-svg-inner" d="m8.3 12.2 2.5 2.5 5-5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
       <span>Roll Call</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-view="predictor" onclick="switchView('predictor')">
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path class="nav-svg-fill" d="M12 4 2.8 8.6 12 13.2l9.2-4.6L12 4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M6.2 11v4.4c0 1.8 2.6 3.3 5.8 3.3s5.8-1.5 5.8-3.3V11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
       <span>Grades</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-view="settings" onclick="switchView('settings')">
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path class="nav-svg-fill" d="M10.4 3.5h3.2l.6 2.1a6.9 6.9 0 0 1 1.7.7l1.9-1.1 2.3 2.3-1.1 1.9c.3.5.5 1.1.7 1.7l2.1.6v3.2l-2.1.6a6.9 6.9 0 0 1-.7 1.7l1.1 1.9-2.3 2.3-1.9-1.1c-.5.3-1.1.5-1.7.7l-.6 2.1h-3.2l-.6-2.1a6.9 6.9 0 0 1-1.7-.7l-1.9 1.1-2.3-2.3 1.1-1.9a6.9 6.9 0 0 1-.7-1.7l-2.1-.6v-3.2l2.1-.6c.2-.6.4-1.2.7-1.7L3.9 7.5 6.2 5.2l1.9 1.1c.5-.3 1.1-.5 1.7-.7l.6-2.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle class="nav-svg-inner" cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
       <span>Setup</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-view="support" onclick="switchView('support')">
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle class="nav-svg-fill" cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.9"/>
+        <path class="nav-svg-inner" d="M9.6 9.5a2.5 2.5 0 0 1 4.8.8c0 1.6-2.4 2-2.4 3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        <circle class="nav-svg-inner-dot" cx="12" cy="16.9" r="1" fill="currentColor"/>
+      </svg>
       <span>Support</span>
     </button>
   </nav>

@@ -954,7 +954,32 @@
     }
   }
 
+  function toBase64Bytes(content) {
+    const bytes =
+      content instanceof Uint8Array
+        ? content
+        : new TextEncoder().encode(String(content ?? ""));
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
   function downloadTextFile(filename, content, mimeType = "application/json") {
+    if (
+      typeof window !== "undefined" &&
+      window.BunkSmartAndroid &&
+      typeof window.BunkSmartAndroid.saveBase64File === "function"
+    ) {
+      try {
+        const ok = window.BunkSmartAndroid.saveBase64File(filename, mimeType, toBase64Bytes(content));
+        if (ok) return;
+      } catch (e) {
+        // Fall through to standard browser download
+      }
+    }
     if (typeof document === "undefined" || typeof Blob === "undefined" || typeof URL === "undefined") return;
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
@@ -1458,14 +1483,15 @@
       toggleBtn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
     }
 
-    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) {
-      themeMeta.setAttribute("content", isDark ? "#1c2022" : "#fbf8f1");
-    }
-    const schemeMeta = document.querySelector('meta[name="color-scheme"]');
-    if (schemeMeta) {
-      schemeMeta.setAttribute("content", isDark ? "dark" : "light");
+    // Keep mobile browser/PWA chrome (status bar, toolbar) in sync with the theme
+    try {
+      document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute("content", isDark ? "#1c2022" : "#fbf8f1");
+      const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+      if (schemeMeta) schemeMeta.setAttribute("content", isDark ? "dark" : "light");
+    } catch (e) {
+      // Ignore chrome sync errors
     }
   }
 
@@ -1531,8 +1557,81 @@
       });
 
       closeSidebar();
-      window.scrollTo(0, 0);
+      expandBottomNavTemporarily(2000);
+      if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
     };
+
+    /* --- IPHONE 17 ADAPTIVE LIQUID GLASS DOCK & ROLL CALL AUTO-COMPACT --- */
+    let bottomNavIdleTimer = null;
+    let rollCallIdleTimer = null;
+    const bottomDock = document.querySelector(".mobile-bottom-nav");
+    const rcHost = getEl("rollcall-widget");
+
+    function setBottomNavCompact(compact) {
+      if (!bottomDock) return;
+      bottomDock.classList.toggle("is-compact", Boolean(compact));
+    }
+
+    function expandBottomNavTemporarily(delayMs = 2200) {
+      if (!bottomDock) return;
+      if (bottomDock.classList.contains("is-compact")) {
+        setBottomNavCompact(false);
+      }
+      if (bottomNavIdleTimer) clearTimeout(bottomNavIdleTimer);
+      bottomNavIdleTimer = setTimeout(() => {
+        setBottomNavCompact(true);
+      }, delayMs);
+    }
+
+    function expandRollCallTemporarily(delayMs = 2400) {
+      if (!rcHost) return;
+      if (!rcHost.classList.contains("rc-expanded")) {
+        rcHost.classList.add("rc-expanded");
+      }
+      if (rollCallIdleTimer) clearTimeout(rollCallIdleTimer);
+      rollCallIdleTimer = setTimeout(() => {
+        rcHost.classList.remove("rc-expanded");
+      }, delayMs);
+    }
+
+    if (bottomDock && typeof bottomDock.addEventListener === "function") {
+      ["pointerdown", "touchstart", "mouseenter", "focusin"].forEach((evt) => {
+        bottomDock.addEventListener(evt, () => expandBottomNavTemporarily(2400), { passive: true });
+      });
+      // Start in normal stage briefly on load, then smoothly minimize to compact pill when idle
+      expandBottomNavTemporarily(1800);
+
+      let lastScrollY = typeof window !== "undefined" ? window.scrollY || 0 : 0;
+      let scrollRafPending = false;
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (scrollRafPending) return;
+            scrollRafPending = true;
+            const raf = typeof window.requestAnimationFrame === "function" ? window.requestAnimationFrame : (cb) => setTimeout(cb, 16);
+            raf(() => {
+              scrollRafPending = false;
+              const curY = window.scrollY || 0;
+              if (curY > lastScrollY + 14) {
+                if (bottomNavIdleTimer) clearTimeout(bottomNavIdleTimer);
+                setBottomNavCompact(true);
+              } else if (curY < lastScrollY - 28) {
+                expandBottomNavTemporarily(1800);
+              }
+              lastScrollY = curY;
+            });
+          },
+          { passive: true }
+        );
+      }
+    }
+
+    if (rcHost && typeof rcHost.addEventListener === "function") {
+      ["pointerdown", "touchstart", "focusin"].forEach((evt) => {
+        rcHost.addEventListener(evt, () => expandRollCallTemporarily(2500), { passive: true });
+      });
+    }
   }
 
   /* --- ATTENDANCE MATH, SEMESTER HORIZON & BUNK ANALYSIS --- */
@@ -1594,7 +1693,7 @@
         canBunk: 0,
         mustAttend: Infinity,
         shortText: "100% unreachable",
-        detailText: `Burned ${burned} ${burned === 1 ? "class" : "classes"}. Lower your target below 100% to see recovery steps.`
+        detailText: `Bunked ${burned} ${burned === 1 ? "class" : "classes"}. Lower your target below 100% to see recovery steps.`
       };
     }
 
@@ -1610,7 +1709,7 @@
           canBunk: 0,
           mustAttend: 0,
           shortText: "Right on target",
-          detailText: `You're at ${pct.toFixed(1)}% (burned ${burned}). Attend the next class to build a buffer.`
+          detailText: `You're at ${pct.toFixed(1)}% (bunked ${burned}). Attend the next class to build a buffer.`
         };
       }
       return {
@@ -2772,7 +2871,7 @@
       overallBanner.innerHTML =
         totalHeld === 0
           ? `<strong>Getting started:</strong> Mark classes in <em>Daily Roll Call</em> to see how many classes you can safely skip.`
-          : `<strong>Overall (${totalAttended}/${totalHeld}, burned ${overallAnalysis.burned}):</strong> ${escapeHtml(overallAnalysis.detailText)}`;
+          : `<strong>Overall (${totalAttended}/${totalHeld}, bunked ${overallAnalysis.burned}):</strong> ${escapeHtml(overallAnalysis.detailText)}`;
     }
   }
 
@@ -3781,7 +3880,7 @@
     return [
       `What is my attendance in ${sub1}?`,
       `How many classes can I bunk in ${sub2}?`,
-      "How many classes have I burned?",
+      "How many classes have I bunked?",
       "Can I bunk today?",
       "Show overall summary"
     ];
@@ -4111,7 +4210,7 @@
             <g>
               <text x="4" y="${y + 16}" font-size="12" fill="currentColor" font-weight="${r.subject === "Overall" ? "700" : "500"}">${escapeHtml(label)}</text>
               <rect x="${labelWidth}" y="${y + 4}" width="${wAtt.toFixed(1)}" height="16" rx="3" fill="#4a8060"><title>Attended: ${r.attended}</title></rect>
-              <rect x="${(labelWidth + wAtt).toFixed(1)}" y="${y + 4}" width="${wBurn.toFixed(1)}" height="16" rx="3" fill="#b05646"><title>Burned: ${r.burned}</title></rect>
+              <rect x="${(labelWidth + wAtt).toFixed(1)}" y="${y + 4}" width="${wBurn.toFixed(1)}" height="16" rx="3" fill="#b05646"><title>Bunked: ${r.burned}</title></rect>
               ${wSafe > 0 ? `<rect x="${(labelWidth + wAtt + wBurn).toFixed(1)}" y="${y + 4}" width="${wSafe.toFixed(1)}" height="16" rx="3" fill="#3f7a68" opacity="0.75"><title>Safe to bunk: ${r.canBunk}</title></rect>` : ""}
               <text x="${labelWidth + barMaxWidth + 8}" y="${y + 16}" font-size="11" fill="currentColor">${escapeHtml(summary)}</text>
             </g>
@@ -4120,9 +4219,9 @@
         .join("");
 
       return `
-        <svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px;display:block;" role="img" aria-label="Attended, Burned, and Safe Bunk Counts Chart">
+        <svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px;display:block;" role="img" aria-label="Attended, Bunked, and Safe Bunk Counts Chart">
           <text x="${labelWidth}" y="14" font-size="11" fill="#4a8060">■ Attended</text>
-          <text x="${labelWidth + 75}" y="14" font-size="11" fill="#b05646">■ Burned</text>
+          <text x="${labelWidth + 75}" y="14" font-size="11" fill="#b05646">■ Bunked</text>
           <text x="${labelWidth + 140}" y="14" font-size="11" fill="#3f7a68">■ Safe to Bunk</text>
           ${bars}
         </svg>
@@ -4219,7 +4318,7 @@
     const firstSub = metrics.subjects[0]?.subject || "OS";
     const starterPrompts = [
       "How many classes can I bunk?",
-      "How many classes have I burned?",
+      "How many classes have I bunked?",
       "Can I bunk today?",
       `What if I bunk 2 in ${firstSub}?`
     ];
@@ -4339,13 +4438,13 @@
         <div class="chat-kpi-card">
           <div class="chat-kpi-lbl">Safe Skips</div>
           <div class="chat-kpi-val">${ov.canBunk}</div>
-          <div class="chat-kpi-sub">${ov.mustAttend > 0 && Number.isFinite(ov.mustAttend) ? `Need next ${ov.mustAttend}` : `Burned ${ov.burned} total`}</div>
+          <div class="chat-kpi-sub">${ov.mustAttend > 0 && Number.isFinite(ov.mustAttend) ? `Need next ${ov.mustAttend}` : `Bunked ${ov.burned} total`}</div>
         </div>
       </div>
 
       <div class="chat-chart-toggle">
         <button type="button" class="ai-tab-btn ${aiBoardChartMode === "percentage" ? "active" : ""}" onclick="setChatChartMode('percentage')">% vs Target</button>
-        <button type="button" class="ai-tab-btn ${aiBoardChartMode === "counts" ? "active" : ""}" onclick="setChatChartMode('counts')">Attended / Burned</button>
+        <button type="button" class="ai-tab-btn ${aiBoardChartMode === "counts" ? "active" : ""}" onclick="setChatChartMode('counts')">Attended / Bunked</button>
       </div>
 
       <div class="chat-chart-box">${buildAiChartSvg(metrics, aiBoardChartMode)}</div>
@@ -4668,6 +4767,11 @@
           <div class="phone-db-stat-val">${escapeHtml(mongoSyncStatus.connected ? mongoSyncStatus.label : lastFileSyncStatus)}${phonePersistGranted && !mongoSyncStatus.connected ? " (Persistent)" : ""}</div>
           <div class="saved-user-meta">${escapeHtml(mongoSyncStatus.label)}</div>
         </div>
+        <div class="phone-db-stat">
+          <div class="phone-db-stat-lbl">App Install Status</div>
+          <div class="phone-db-stat-val">${isRunningAsInstalledApp() ? "Installed App" : pwaDiagState.checked ? (pwaDiagState.errorCount === 0 ? "Ready (0 errors)" : `${pwaDiagState.errorCount} error(s)`) : "Checking..."}</div>
+          <div class="saved-user-meta">${escapeHtml(pwaDiagState.errors[0] || (deferredInstallPrompt ? "Tap Install App on Phone" : "HTTPS + SW + Icons"))}</div>
+        </div>
       </div>
 
       <div class="data-actions" style="margin-bottom: 12px;">
@@ -4678,6 +4782,8 @@
         }
         <button type="button" id="download-full-pdf-btn" class="btn-primary">Download Full Report (PDF)</button>
         <button type="button" id="download-full-db-btn" class="btn-secondary">Save Complete Backup (JSON)</button>
+        ${!isRunningAsInstalledApp() ? `<button type="button" id="panel-install-app-btn" class="btn-secondary">Install App on Phone</button>` : ""}
+        ${!isRunningAsInstalledApp() ? `<button type="button" id="panel-download-apk-btn" class="btn-secondary">Download Android (.apk)</button>` : ""}
         ${user ? `<button type="button" id="panel-logout-btn" class="btn-danger">Logout</button>` : ""}
       </div>
 
@@ -4718,6 +4824,12 @@
 
     const panelLogoutBtn = getEl("panel-logout-btn");
     if (panelLogoutBtn) panelLogoutBtn.onclick = logoutCurrentUser;
+
+    const panelInstallBtn = getEl("panel-install-app-btn");
+    if (panelInstallBtn) panelInstallBtn.onclick = triggerPwaInstall;
+
+    const panelApkBtn = getEl("panel-download-apk-btn");
+    if (panelApkBtn) panelApkBtn.onclick = downloadAndroidApk;
 
     const autoChk = getEl("auto-download-monthly-chk");
     if (autoChk) {
@@ -4918,6 +5030,224 @@
     });
   }
 
+  /* --- PWA INSTALL & SERVICE WORKER --- */
+  const PWA_DISMISS_KEY = "bunksmart_pwa_banner_dismissed_v1";
+  let deferredInstallPrompt = null;
+  let pwaDiagState = { checked: false, errorCount: 0, errors: [] };
+
+  async function runPwaDiagnostics() {
+    const errors = [];
+    const isSecure =
+      typeof location === "undefined" ||
+      location.protocol === "https:" ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1";
+
+    if (typeof location !== "undefined" && location.protocol !== "file:" && !isSecure) {
+      errors.push("Needs HTTPS URL (open via Vercel HTTPS, not http:// IP)");
+    }
+
+    if (typeof fetch === "function" && typeof location !== "undefined" && location.protocol !== "file:") {
+      try {
+        const manRes = await fetch("/manifest.webmanifest", { cache: "no-store" });
+        if (!manRes.ok) {
+          errors.push(`manifest.webmanifest HTTP ${manRes.status}`);
+        } else {
+          const manifest = await manRes.json();
+          const icons = Array.isArray(manifest?.icons) ? manifest.icons : [];
+          if (icons.length === 0) {
+            errors.push("No icons listed in manifest.webmanifest");
+          } else {
+            for (const ic of icons) {
+              if (!ic?.src) continue;
+              const icRes = await fetch(ic.src, { method: "HEAD", cache: "no-store" });
+              if (!icRes.ok) {
+                errors.push(`Missing icon ${ic.src} (HTTP ${icRes.status})`);
+              }
+            }
+          }
+        }
+      } catch (e) {
+        errors.push("Cannot load manifest.webmanifest");
+      }
+    }
+
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof location !== "undefined" && location.protocol !== "file:") {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration("/");
+        if (!reg) {
+          errors.push("Service worker /sw.js not active yet");
+        }
+      } catch (e) {
+        errors.push("Service worker check failed");
+      }
+    }
+
+    pwaDiagState = { checked: true, errorCount: errors.length, errors };
+    if (typeof document !== "undefined" && getEl("phone-storage-panel")) {
+      renderPhoneStoragePanel();
+    }
+    return pwaDiagState;
+  }
+
+  function isRunningAsInstalledApp() {
+    if (typeof window === "undefined") return false;
+    const standaloneMatch = typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches;
+    const iosStandalone = typeof navigator !== "undefined" && navigator.standalone === true;
+    const androidNative = Boolean(window.BunkSmartAndroid);
+    return Boolean(standaloneMatch || iosStandalone || androidNative);
+  }
+
+  function isIosSafariMobile() {
+    if (typeof navigator === "undefined") return false;
+    const ua = navigator.userAgent || "";
+    return /iphone|ipad|ipod/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
+  }
+
+  function updatePwaInstallUI() {
+    const banner = getEl("pwa-install-banner");
+    const desc = getEl("pwa-install-desc");
+    const cta = getEl("pwa-install-btn");
+    const sidebarBtn = getEl("sidebar-install-btn");
+    const installed = isRunningAsInstalledApp();
+
+    if (sidebarBtn) {
+      sidebarBtn.classList.toggle("hidden", installed);
+    }
+    if (!banner) return;
+
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem(PWA_DISMISS_KEY) === "1";
+    } catch (e) {
+      dismissed = false;
+    }
+
+    if (installed || dismissed) {
+      banner.classList.add("hidden");
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      if (desc) desc.textContent = "Install BunkSmart Pro directly on your phone for offline access.";
+      if (cta) cta.textContent = "Install";
+      banner.classList.remove("hidden");
+    } else if (isIosSafariMobile()) {
+      if (desc) desc.textContent = "Tap Share (⬆) in Safari, then choose Add to Home Screen.";
+      if (cta) cta.textContent = "How to Add";
+      banner.classList.remove("hidden");
+    }
+  }
+
+  async function triggerPwaInstall() {
+    if (isRunningAsInstalledApp()) {
+      showToast("BunkSmart Pro is already installed on your phone!", "info");
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try {
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          showToast("Installing BunkSmart Pro to your phone...", "success");
+        }
+      } catch (e) {
+        // Ignore prompt cancellation errors
+      }
+      deferredInstallPrompt = null;
+      updatePwaInstallUI();
+      return;
+    }
+
+    if (isIosSafariMobile()) {
+      showToast("In Safari: tap the Share button (⬆) at the bottom, then tap 'Add to Home Screen'.", "info");
+      return;
+    }
+
+    const diag = await runPwaDiagnostics();
+    if (diag.errorCount > 0) {
+      showToast(`Install blocked (${diag.errorCount} error${diag.errorCount === 1 ? "" : "s"}): ${diag.errors[0]}`, "error");
+      return;
+    }
+
+    showToast("In Chrome menu (⋮), tap 'Install app' (Wait 2-3s after reload if Chrome only shows 'Create shortcut').", "info");
+  }
+
+  async function downloadAndroidApk() {
+    if (typeof fetch !== "function" || typeof document === "undefined") return;
+    try {
+      const resp = await fetch("./downloads/BunkSmartPro.apk", { method: "HEAD" });
+      if (resp.ok) {
+        const a = document.createElement("a");
+        a.href = "./downloads/BunkSmartPro.apk";
+        a.download = "BunkSmartPro.apk";
+        a.click();
+        showToast("Downloading BunkSmartPro.apk...", "success");
+        return;
+      }
+    } catch (e) {
+      // Fall through to build instructions
+    }
+    showToast("APK not built on server yet. Push to GitHub to auto-build BunkSmartPro.apk via Actions, or build android/ in Android Studio.", "info");
+  }
+
+  function initPwaInstall() {
+    const isHttpOrigin =
+      typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:");
+    if (isHttpOrigin && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/" })
+        .then(() => runPwaDiagnostics())
+        .catch(() => {
+          runPwaDiagnostics();
+        });
+    } else {
+      runPwaDiagnostics();
+    }
+
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updatePwaInstallUI();
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        updatePwaInstallUI();
+        if (getEl("phone-storage-panel")) renderPhoneStoragePanel();
+        showToast("BunkSmart Pro installed on your phone!", "success");
+      });
+    }
+
+    const cta = getEl("pwa-install-btn");
+    if (cta) cta.addEventListener("click", triggerPwaInstall);
+
+    const sidebarInstallBtn = getEl("sidebar-install-btn");
+    if (sidebarInstallBtn) {
+      sidebarInstallBtn.addEventListener("click", () => {
+        const closeBtn = getEl("sidebar-close");
+        if (closeBtn && typeof closeBtn.click === "function") closeBtn.click();
+        triggerPwaInstall();
+      });
+    }
+
+    const dismissBtn = getEl("pwa-install-dismiss");
+    if (dismissBtn) {
+      dismissBtn.addEventListener("click", () => {
+        try {
+          localStorage.setItem(PWA_DISMISS_KEY, "1");
+        } catch (e) {
+          // Ignore storage error
+        }
+        updatePwaInstallUI();
+      });
+    }
+
+    updatePwaInstallUI();
+  }
+
   /* --- INIT --- */
   function init() {
     initTheme();
@@ -4927,6 +5257,7 @@
     initChatAssistant();
     initSupportSection();
     initStudentLogin();
+    initPwaInstall();
     requestPersistentPhoneStorage();
     renderAll();
 

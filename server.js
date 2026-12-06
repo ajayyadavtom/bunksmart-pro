@@ -18,7 +18,14 @@ const PUBLIC_FILES = new Set([
   "index.html",
   "styles.css",
   "app.js",
-  "README.md"
+  "README.md",
+  "manifest.webmanifest",
+  "sw.js",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
+  "icons/apple-touch-icon.png",
+  "downloads/BunkSmartPro.apk"
 ]);
 
 const MIME_TYPES = {
@@ -26,6 +33,8 @@ const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".apk": "application/vnd.android.package-archive",
   ".md": "text/markdown; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
@@ -66,7 +75,8 @@ const server = http.createServer(async (req, res) => {
     return stateHandler(req, res);
   }
 
-  const relPath = reqPath === "/" ? "index.html" : reqPath.replace(/^\/+/, "");
+  let relPath = reqPath === "/" ? "index.html" : reqPath.replace(/^\/+/, "");
+  if (relPath === "favicon.ico") relPath = "icons/icon-192.png";
   if (!PUBLIC_FILES.has(relPath)) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not Found");
@@ -88,11 +98,15 @@ const server = http.createServer(async (req, res) => {
     }
 
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
+    const headers = {
       "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
       "Cache-Control": "no-cache"
-    });
-    res.end(data);
+    };
+    if (relPath === "sw.js") {
+      headers["Service-Worker-Allowed"] = "/";
+    }
+    res.writeHead(200, headers);
+    res.end(req.method === "HEAD" ? undefined : data);
   });
 });
 
