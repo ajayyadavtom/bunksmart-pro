@@ -1468,6 +1468,17 @@
     const darkIcon = getEl("theme-icon-dark");
     const toggleBtn = getEl("theme-toggle");
 
+    // Keep mobile browser/PWA chrome (status bar, toolbar) in sync with the theme
+    try {
+      document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute("content", isDark ? "#111827" : "#ffffff");
+      const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+      if (schemeMeta) schemeMeta.setAttribute("content", isDark ? "dark" : "light");
+    } catch (e) {
+      // Ignore chrome sync errors
+    }
+
     if (isDark) {
       document.documentElement.classList.add("dark");
       if (lightIcon) lightIcon.classList.remove("hidden");
