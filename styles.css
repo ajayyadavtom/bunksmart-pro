@@ -1,44 +1,47 @@
 :root {
-  --bg: #f4f6fb;
-  --surface: #ffffff;
-  --surface-soft: #f8fafc;
-  --text: #0f172a;
-  --text-muted: #64748b;
-  --border: #e2e8f0;
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --primary-soft: rgba(79, 70, 229, 0.12);
-  --success: #15803d;
-  --success-bg: #dcfce7;
-  --warning: #b45309;
-  --warning-bg: #fef3c7;
-  --danger: #be123c;
-  --danger-bg: #ffe4e6;
-  --neutral: #475569;
-  --neutral-bg: #e2e8f0;
-  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-  --radius: 16px;
+  /* Warm paper + ink palette — deliberately away from default SaaS indigo */
+  --bg: #f3efe6;
+  --surface: #fbf8f1;
+  --surface-soft: #efe9dd;
+  --text: #1b211d;
+  --text-muted: #6a6f66;
+  --border: #ddd5c7;
+  --primary: #2f5d50;
+  --primary-hover: #24483d;
+  --primary-soft: rgba(47, 93, 80, 0.11);
+  --success: #3c6b4f;
+  --success-bg: #e3ecdf;
+  --warning: #8a5a22;
+  --warning-bg: #f5e8d2;
+  --danger: #9c3b2e;
+  --danger-bg: #f4e1dc;
+  --neutral: #565b53;
+  --neutral-bg: #e7e1d6;
+  --shadow: 0 1px 0 rgba(27, 33, 29, 0.04);
+  --radius: 10px;
+  --font-body: "Avenir Next", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
 }
 
 html.dark {
-  --bg: #0b1120;
-  --surface: #111827;
-  --surface-soft: #1e293b;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --border: #1f2937;
-  --primary: #818cf8;
-  --primary-hover: #6366f1;
-  --primary-soft: rgba(129, 140, 248, 0.16);
-  --success: #4ade80;
-  --success-bg: rgba(34, 197, 94, 0.18);
-  --warning: #fbbf24;
-  --warning-bg: rgba(245, 158, 11, 0.18);
-  --danger: #fb7185;
-  --danger-bg: rgba(244, 63, 94, 0.18);
-  --neutral: #cbd5e1;
-  --neutral-bg: #334155;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --bg: #15181a;
+  --surface: #1c2022;
+  --surface-soft: #23282a;
+  --text: #e9e6de;
+  --text-muted: #a3a79f;
+  --border: #2f3537;
+  --primary: #8ab9a7;
+  --primary-hover: #a3cbb9;
+  --primary-soft: rgba(138, 185, 167, 0.14);
+  --success: #8fbf9f;
+  --success-bg: rgba(143, 191, 159, 0.16);
+  --warning: #d8ab6b;
+  --warning-bg: rgba(216, 171, 107, 0.16);
+  --danger: #d98a7d;
+  --danger-bg: rgba(217, 138, 125, 0.16);
+  --neutral: #b9bcb4;
+  --neutral-bg: #30363a;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
 
 * {
@@ -46,18 +49,30 @@ html.dark {
   -webkit-tap-highlight-color: transparent;
 }
 
-html,
-body {
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+html {
   overflow-x: hidden;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: var(--font-body);
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
   transition: background-color 0.2s ease, color 0.2s ease;
+  overscroll-behavior-y: none;
 }
 
 .hidden {
@@ -82,6 +97,7 @@ body {
   z-index: 30;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top, 0px);
   backdrop-filter: blur(8px);
 }
 
@@ -126,12 +142,13 @@ body {
   width: 36px;
   height: 36px;
   flex-shrink: 0;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #4f46e5, #06b6d4);
-  color: #fff;
+  border-radius: 6px;
+  background: var(--primary);
+  color: var(--surface);
   display: grid;
   place-items: center;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: 16px;
 }
 
@@ -305,7 +322,7 @@ body {
   background: var(--surface);
   border-right: 1px solid var(--border);
   z-index: 50;
-  padding: 18px;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1562,63 +1579,30 @@ html.dark .rc-cancel {
   color: var(--text);
 }
 
-/* Mobile Bottom Nav — iPhone 17 Liquid Glass Floating Dock (60/120fps GPU-Only Auto-Compact) */
+/* Mobile Bottom Nav - solid edge-to-edge bar with safe-area padding */
 .mobile-bottom-nav {
   position: fixed;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  left: 12px;
-  right: 12px;
-  max-width: 446px;
-  margin: 0 auto;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(240, 246, 255, 0.16));
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 999px;
-  backdrop-filter: blur(28px) saturate(245%);
-  -webkit-backdrop-filter: blur(28px) saturate(245%);
-  box-shadow:
-    0 20px 50px rgba(15, 23, 42, 0.22),
-    0 4px 14px rgba(15, 23, 42, 0.08),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.42);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  padding: 6px;
+  gap: 2px;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
   z-index: 35;
-  overflow: hidden;
-  transform-origin: center bottom;
-  transform: translate3d(0, 0, 0) scale(1);
-  will-change: transform;
-  contain: layout style;
-  transition: transform 0.28s cubic-bezier(0.22, 1.15, 0.36, 1);
-}
-
-.mobile-bottom-nav::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.1) 42%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: none;
 }
 
 html.dark .mobile-bottom-nav {
-  background: linear-gradient(145deg, rgba(30, 36, 52, 0.36), rgba(10, 14, 24, 0.24));
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow:
-    0 22px 54px rgba(0, 0, 0, 0.65),
-    0 4px 14px rgba(0, 0, 0, 0.36),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.4),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.14);
+  background: var(--surface);
+  border-top-color: var(--border);
 }
 
-html.dark .mobile-bottom-nav::before {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0) 100%);
-}
-
-/* Compact smaller stage when idle / not pressing — pure GPU transform, zero reflow */
+/* Idle state keeps the bar static (no shrink/float) */
 .mobile-bottom-nav.is-compact {
-  transform: translate3d(0, 4px, 0) scale(0.76);
+  transform: none;
 }
 
 @media (min-width: 1024px) {
@@ -1677,12 +1661,10 @@ html.dark .mobile-bottom-nav::before {
 
 .mobile-nav-btn.active {
   opacity: 1;
-  color: #0f172a;
-  background: rgba(255, 255, 255, 0.76);
-  border-color: rgba(255, 255, 255, 0.96);
-  box-shadow:
-    0 6px 18px rgba(15, 23, 42, 0.14),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 html.dark .mobile-nav-btn {
@@ -1690,12 +1672,10 @@ html.dark .mobile-nav-btn {
 }
 
 html.dark .mobile-nav-btn.active {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.32);
-  box-shadow:
-    0 6px 20px rgba(0, 0, 0, 0.42),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.38);
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .mobile-nav-btn.active .nav-svg-fill {
@@ -1703,25 +1683,21 @@ html.dark .mobile-nav-btn.active {
 }
 
 .mobile-nav-btn.active .nav-svg-inner {
-  stroke: #ffffff;
+  stroke: var(--surface);
 }
 
 html.dark .mobile-nav-btn.active .nav-svg-inner {
-  stroke: rgba(22, 26, 36, 0.92);
+  stroke: var(--surface);
 }
 
 .mobile-nav-btn.active .nav-svg-inner-dot {
-  fill: #ffffff;
-}
-
-html.dark .mobile-nav-btn.active .nav-svg-inner-dot {
-  fill: rgba(22, 26, 36, 0.92);
+  fill: var(--surface);
 }
 
 /* Toast */
 .toast {
   position: fixed;
-  top: 72px;
+  top: calc(72px + env(safe-area-inset-top, 0px));
   right: 12px;
   left: 12px;
   z-index: 60;
@@ -1743,7 +1719,7 @@ html.dark .mobile-nav-btn.active .nav-svg-inner-dot {
   .toast {
     left: auto;
     right: 18px;
-    top: 76px;
+    top: calc(76px + env(safe-area-inset-top, 0px));
     text-align: left;
   }
 }
@@ -1805,13 +1781,14 @@ html.dark .mobile-nav-btn.active .nav-svg-inner-dot {
   width: 34px;
   height: 34px;
   flex-shrink: 0;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #4f46e5, #06b6d4);
-  color: #fff;
+  border-radius: 6px;
+  background: var(--primary);
+  color: var(--surface);
   display: grid;
   place-items: center;
-  font-weight: 800;
-  font-size: 16px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
 }
 
 .chat-title {
@@ -2750,7 +2727,7 @@ html.dark .mobile-nav-btn.active .nav-svg-inner-dot {
 }
 
 .support-contact-card {
-  border-color: rgba(79, 70, 229, 0.28);
+  border-color: var(--border);
 }
 
 .support-email-box {
@@ -2850,8 +2827,338 @@ html.dark .mobile-nav-btn.active .nav-svg-inner-dot {
 }
 
 .pending-spinner {
-  font-size: 30px;
-  margin-bottom: 6px;
+  width: 26px;
+  height: 26px;
+  margin: 2px auto 12px;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: pending-spin 0.9s linear infinite;
+}
+
+@keyframes pending-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pending-spinner {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   EDITORIAL REFINEMENT
+   A calmer, warmer, more deliberate surface language.
+   ============================================================ */
+
+body {
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.brand-title,
+.card-title,
+.section-header h2,
+.login-title,
+.chat-title,
+.full-graph-title-group h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.brand-logo,
+.chat-avatar,
+.chat-welcome-icon {
+  background: var(--primary);
+  border-radius: 6px;
+  color: var(--surface);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Header */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.top-tab {
+  border-radius: 0;
+  font-weight: 600;
+}
+
+.top-tab.active {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
+.nav-item {
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.nav-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+/* Cards & surfaces */
+.card {
+  box-shadow: var(--shadow);
+}
+
+.subject-row,
+.rc-slot,
+.rc-extra-box,
+.rc-cal-panel,
+.faq-item,
+.saved-user-chip,
+.phone-db-stat,
+.monthly-file-row,
+.pending-approval-card,
+.chat-kpi-card,
+.chat-chart-box,
+.chat-table-wrap,
+.chat-starter-btn,
+.support-feature-item {
+  border-radius: 6px;
+}
+
+.full-graph-svg-card,
+.cal-grid-card {
+  border-radius: 8px;
+}
+
+.login-card {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.full-graph-modal {
+  border-radius: 0;
+}
+
+@media (min-width: 760px) {
+  .full-graph-modal {
+    border-radius: 10px;
+  }
+}
+
+/* Buttons */
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-mini,
+.btn-soft-danger,
+.rc-step-btn,
+.rc-btn,
+.icon-mini-btn,
+.day-chip,
+.form-input {
+  border-radius: 6px;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.btn-secondary {
+  background: transparent;
+}
+
+.btn-secondary:hover {
+  background: var(--surface-soft);
+  border-color: var(--text-muted);
+}
+
+html.dark .btn-primary {
+  color: #10201a;
+}
+
+.icon-btn,
+.ask-pill-btn,
+.user-pill-btn {
+  border-radius: 6px;
+}
+
+/* Badges become quiet labels, not glossy pills */
+.pill-muted,
+.overall-badge,
+.pct-pill,
+.tag,
+.month-pill,
+.ai-tab-btn,
+.chat-reply-chip {
+  border-radius: 4px;
+}
+
+/* Guide reads as a margin note, not a hero card */
+.guide-banner {
+  background: transparent;
+  border: none;
+  border-left: 3px solid var(--primary);
+  border-radius: 0;
+  padding: 10px 0 10px 14px;
+}
+
+.guide-steps {
+  border-top-color: var(--border);
+}
+
+.step-num {
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+/* Mobile navigation */
+.mobile-nav-btn {
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.mobile-nav-btn.active {
+  background: var(--surface-soft);
+  color: var(--primary);
+  box-shadow: none;
+}
+
+/* Toast */
+.toast {
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+/* Assistant */
+.chat-drawer {
+  box-shadow: none;
+}
+
+.chat-mode-tab {
+  border-radius: 0;
+}
+
+.chat-mode-tab.active {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
+.chat-bubble-user {
+  border-radius: 10px 10px 2px 10px;
+}
+
+html.dark .chat-bubble-user {
+  color: #10201a;
+}
+
+.chat-bubble-bot {
+  border-radius: 10px 10px 10px 2px;
+}
+
+.chat-input {
+  border-radius: 8px;
+}
+
+.chat-send-btn {
+  border-radius: 6px;
+}
+
+html.dark .chat-send-btn {
+  color: #10201a;
+}
+
+/* Calendar / roll call */
+.rc-cal-cell,
+.cal-day-cell {
+  border-radius: 4px;
+}
+
+html.dark .rc-cal-cell.selected,
+html.dark .month-pill.active,
+html.dark .day-chip.selected,
+html.dark .ai-tab-btn.active {
+  color: #10201a;
+}
+
+/* Support index numbers replace emoji icons */
+.support-feature-icon {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.support-contact-card {
+  border-color: var(--border);
+}
+
+/* Tables */
+.chat-table th {
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Text password toggle */
+.pw-input-wrap .form-input {
+  padding-right: 58px;
+}
+
+.pw-eye-btn {
+  width: auto;
+  min-width: 44px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Assistant pill keeps a compact mark on small screens */
+.ask-pill-icon {
+  display: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+@media (max-width: 540px) {
+  .ask-pill-icon {
+    display: inline;
+  }
+}
+
+/* Single-label mobile tabs */
+.mobile-nav-btn > span {
+  font-size: 12px;
+}
+
+.chat-welcome-icon {
+  font-size: 16px;
+}
+
+/* Focus visibility that matches the ink palette */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* PWA Phone App Install Banner */
@@ -2863,7 +3170,7 @@ html.dark .mobile-nav-btn.active .nav-svg-inner-dot {
   margin-bottom: 12px;
   padding: 10px 12px;
   border-radius: 14px;
-  border: 1px solid rgba(79, 70, 229, 0.28);
+  border: 1px solid rgba(47, 93, 80, 0.28);
   background: var(--surface);
   box-shadow: var(--shadow);
 }

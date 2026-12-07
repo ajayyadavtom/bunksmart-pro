@@ -1,4 +1,4 @@
-const CACHE_NAME = "bunksmart-pro-shell-v3";
+const CACHE_NAME = "bunksmart-pro-shell-v6";
 const CORE_ASSETS = [
   "/",
   "/index.html",
