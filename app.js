@@ -1487,7 +1487,7 @@
     try {
       document.documentElement.style.colorScheme = isDark ? "dark" : "light";
       const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) themeMeta.setAttribute("content", isDark ? "#14161b" : "#ffffff");
+      if (themeMeta) themeMeta.setAttribute("content", isDark ? "#121215" : "#ffffff");
       const schemeMeta = document.querySelector('meta[name="color-scheme"]');
       if (schemeMeta) schemeMeta.setAttribute("content", isDark ? "dark" : "light");
     } catch (e) {
@@ -2180,7 +2180,7 @@
 
           return `
             <g onclick="selectSubjectGraphDay(${i})" style="cursor:pointer;">
-              ${isSel ? `<rect x="${(cx - barW * 0.85).toFixed(1)}" y="${padTop}" width="${(barW * 1.7).toFixed(1)}" height="${plotH}" rx="4" fill="#0f766e" fill-opacity="0.14" />` : ""}
+              ${isSel ? `<rect x="${(cx - barW * 0.85).toFixed(1)}" y="${padTop}" width="${(barW * 1.7).toFixed(1)}" height="${plotH}" rx="4" fill="currentColor" fill-opacity="0.09" />` : ""}
               ${p.attended > 0 ? `<rect x="${(cx - barW / 2).toFixed(1)}" y="${yAtt.toFixed(1)}" width="${barW.toFixed(1)}" height="${hAtt.toFixed(1)}" rx="4" fill="#10b981"><title>${escapeHtml(p.weekday)} ${escapeHtml(p.shortDate)}: Present ${p.attended}</title></rect>` : ""}
               ${p.bunked > 0 ? `<rect x="${(cx - barW / 2).toFixed(1)}" y="${yBunk.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBunk.toFixed(1)}" rx="4" fill="#ef4444"><title>${escapeHtml(p.weekday)} ${escapeHtml(p.shortDate)}: Absent ${p.bunked}</title></rect>` : ""}
               <text x="${cx.toFixed(1)}" y="${padTop + plotH + 15}" font-size="10" fill="currentColor" font-weight="${isSel ? "800" : "600"}" text-anchor="middle">${escapeHtml(p.shortDate)}</text>
@@ -2214,7 +2214,7 @@
 
           return `
             <g onclick="selectSubjectGraphDay(${i})" style="cursor:pointer;">
-              ${isSel ? `<rect x="${(cx - barW * 0.85).toFixed(1)}" y="${padTop}" width="${(barW * 1.7).toFixed(1)}" height="${plotH}" rx="4" fill="#0f766e" fill-opacity="0.14" />` : ""}
+              ${isSel ? `<rect x="${(cx - barW * 0.85).toFixed(1)}" y="${padTop}" width="${(barW * 1.7).toFixed(1)}" height="${plotH}" rx="4" fill="currentColor" fill-opacity="0.09" />` : ""}
               <rect x="${(cx - barW / 2).toFixed(1)}" y="${yTot.toFixed(1)}" width="${barW.toFixed(1)}" height="${hTot.toFixed(1)}" rx="4" fill="currentColor" fill-opacity="0.12" />
               <rect x="${(cx - barW / 2).toFixed(1)}" y="${yAtt.toFixed(1)}" width="${barW.toFixed(1)}" height="${hAtt.toFixed(1)}" rx="4" fill="#10b981" fill-opacity="0.72" />
               ${hasBunk ? `<rect x="${(cx - barW / 2).toFixed(1)}" y="${yTot.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(4, missH).toFixed(1)}" rx="4" fill="#ef4444" fill-opacity="0.82" />` : ""}
@@ -2496,7 +2496,7 @@
 
           return `
             <g onclick="selectFullGraphDate('${d.dateKey}')" style="cursor:pointer;">
-              ${isSel ? `<rect x="${(cx - colW / 2 + 1).toFixed(1)}" y="${padTop}" width="${colW - 2}" height="${plotH}" rx="4" fill="#0f766e" fill-opacity="0.16" />` : ""}
+              ${isSel ? `<rect x="${(cx - colW / 2 + 1).toFixed(1)}" y="${padTop}" width="${colW - 2}" height="${plotH}" rx="4" fill="currentColor" fill-opacity="0.09" />` : ""}
               ${d.total === 0 ? `<rect x="${(cx - bw / 2).toFixed(1)}" y="${padTop + plotH - 4}" width="${bw}" height="4" rx="2" fill="currentColor" fill-opacity="${d.status === "holiday" ? "0.1" : "0.18"}" />` : ""}
               ${d.attended > 0 ? `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yAtt.toFixed(1)}" width="${bw}" height="${hAtt.toFixed(1)}" rx="4" fill="#10b981"><title>${d.weekday}, ${d.shortDate}: Present (${d.attended})</title></rect>` : ""}
               ${d.bunked > 0 ? `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yBunk.toFixed(1)}" width="${bw}" height="${hBunk.toFixed(1)}" rx="4" fill="#ef4444"><title>${d.weekday}, ${d.shortDate}: Absent (${d.bunked})</title></rect>` : ""}
@@ -2530,7 +2530,7 @@
 
             return `
               <g onclick="selectFullGraphDate('${d.dateKey}')" style="cursor:pointer;">
-                ${isSel ? `<rect x="${(cx - colW / 2 + 1).toFixed(1)}" y="${padTop}" width="${colW - 2}" height="${plotH}" rx="4" fill="#0f766e" fill-opacity="0.16" />` : ""}
+                ${isSel ? `<rect x="${(cx - colW / 2 + 1).toFixed(1)}" y="${padTop}" width="${colW - 2}" height="${plotH}" rx="4" fill="currentColor" fill-opacity="0.09" />` : ""}
                 <rect x="${(cx - bw / 2).toFixed(1)}" y="${yTot.toFixed(1)}" width="${bw}" height="${hTot.toFixed(1)}" rx="3" fill="currentColor" fill-opacity="0.1" />
                 <rect x="${(cx - bw / 2).toFixed(1)}" y="${yAtt.toFixed(1)}" width="${bw}" height="${hAtt.toFixed(1)}" rx="3" fill="#10b981" fill-opacity="0.72" />
                 ${isAbs ? `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yTot.toFixed(1)}" width="${bw}" height="${Math.max(4, missH).toFixed(1)}" rx="3" fill="#ef4444" fill-opacity="0.88" />` : ""}
@@ -4586,9 +4586,9 @@
 
     return `
       <svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px;display:block;" role="img" aria-label="Subject Attendance Percentage vs Target Chart">
-        <text x="${targetX}" y="13" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">Target ${metrics.targetPct}%</text>
+        <text x="${targetX}" y="13" font-size="11" font-weight="700" fill="#d97706" text-anchor="middle">Target ${metrics.targetPct}%</text>
         ${bars}
-        <line x1="${targetX.toFixed(1)}" y1="${topPad}" x2="${targetX.toFixed(1)}" y2="${height - 14}" stroke="#0f766e" stroke-width="2" stroke-dasharray="4 3" />
+        <line x1="${targetX.toFixed(1)}" y1="${topPad}" x2="${targetX.toFixed(1)}" y2="${height - 14}" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" />
       </svg>
     `;
   }
