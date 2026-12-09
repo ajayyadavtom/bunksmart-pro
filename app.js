@@ -1482,17 +1482,6 @@
       toggleBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
       toggleBtn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
     }
-
-    // Keep mobile browser/PWA chrome (status bar, toolbar) in sync with the theme
-    try {
-      document.documentElement.style.colorScheme = isDark ? "dark" : "light";
-      const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) themeMeta.setAttribute("content", isDark ? "#121215" : "#ffffff");
-      const schemeMeta = document.querySelector('meta[name="color-scheme"]');
-      if (schemeMeta) schemeMeta.setAttribute("content", isDark ? "dark" : "light");
-    } catch (e) {
-      // Ignore chrome sync errors
-    }
   }
 
   function initTheme() {
@@ -1693,7 +1682,7 @@
         canBunk: 0,
         mustAttend: Infinity,
         shortText: "100% unreachable",
-        detailText: `Bunked ${burned} ${burned === 1 ? "class" : "classes"}. Lower your target below 100% to see recovery steps.`
+        detailText: `Burned ${burned} ${burned === 1 ? "class" : "classes"}. Lower your target below 100% to see recovery steps.`
       };
     }
 
@@ -1709,7 +1698,7 @@
           canBunk: 0,
           mustAttend: 0,
           shortText: "Right on target",
-          detailText: `You're at ${pct.toFixed(1)}% (bunked ${burned}). Attend the next class to build a buffer.`
+          detailText: `You're at ${pct.toFixed(1)}% (burned ${burned}). Attend the next class to build a buffer.`
         };
       }
       return {
@@ -2180,7 +2169,7 @@
 
           return `
             <g onclick="selectSubjectGraphDay(${i})" style="cursor:pointer;">
-              ${isSel ? `<rect x="${(cx - barW * 0.85).toFixed(1)}" y="${padTop}" width="${(barW * 1.7).toFixed(1)}" height="${plotH}" rx="4" fill="currentColor" fill-opacity="0.09" />` : ""}
+              ${isSel ? `<rect x="${(cx - barW * 0.85).toFixed(1)}" y="${padTop}" width="${(barW * 1.7).toFixed(1)}" height="${plotH}" rx="4" fill="#6366f1" fill-opacity="0.12" />` : ""}
               ${p.attended > 0 ? `<rect x="${(cx - barW / 2).toFixed(1)}" y="${yAtt.toFixed(1)}" width="${barW.toFixed(1)}" height="${hAtt.toFixed(1)}" rx="4" fill="#10b981"><title>${escapeHtml(p.weekday)} ${escapeHtml(p.shortDate)}: Present ${p.attended}</title></rect>` : ""}
               ${p.bunked > 0 ? `<rect x="${(cx - barW / 2).toFixed(1)}" y="${yBunk.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBunk.toFixed(1)}" rx="4" fill="#ef4444"><title>${escapeHtml(p.weekday)} ${escapeHtml(p.shortDate)}: Absent ${p.bunked}</title></rect>` : ""}
               <text x="${cx.toFixed(1)}" y="${padTop + plotH + 15}" font-size="10" fill="currentColor" font-weight="${isSel ? "800" : "600"}" text-anchor="middle">${escapeHtml(p.shortDate)}</text>
@@ -2214,7 +2203,7 @@
 
           return `
             <g onclick="selectSubjectGraphDay(${i})" style="cursor:pointer;">
-              ${isSel ? `<rect x="${(cx - barW * 0.85).toFixed(1)}" y="${padTop}" width="${(barW * 1.7).toFixed(1)}" height="${plotH}" rx="4" fill="currentColor" fill-opacity="0.09" />` : ""}
+              ${isSel ? `<rect x="${(cx - barW * 0.85).toFixed(1)}" y="${padTop}" width="${(barW * 1.7).toFixed(1)}" height="${plotH}" rx="4" fill="#6366f1" fill-opacity="0.12" />` : ""}
               <rect x="${(cx - barW / 2).toFixed(1)}" y="${yTot.toFixed(1)}" width="${barW.toFixed(1)}" height="${hTot.toFixed(1)}" rx="4" fill="currentColor" fill-opacity="0.12" />
               <rect x="${(cx - barW / 2).toFixed(1)}" y="${yAtt.toFixed(1)}" width="${barW.toFixed(1)}" height="${hAtt.toFixed(1)}" rx="4" fill="#10b981" fill-opacity="0.72" />
               ${hasBunk ? `<rect x="${(cx - barW / 2).toFixed(1)}" y="${yTot.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(4, missH).toFixed(1)}" rx="4" fill="#ef4444" fill-opacity="0.82" />` : ""}
@@ -2496,7 +2485,7 @@
 
           return `
             <g onclick="selectFullGraphDate('${d.dateKey}')" style="cursor:pointer;">
-              ${isSel ? `<rect x="${(cx - colW / 2 + 1).toFixed(1)}" y="${padTop}" width="${colW - 2}" height="${plotH}" rx="4" fill="currentColor" fill-opacity="0.09" />` : ""}
+              ${isSel ? `<rect x="${(cx - colW / 2 + 1).toFixed(1)}" y="${padTop}" width="${colW - 2}" height="${plotH}" rx="4" fill="#6366f1" fill-opacity="0.16" />` : ""}
               ${d.total === 0 ? `<rect x="${(cx - bw / 2).toFixed(1)}" y="${padTop + plotH - 4}" width="${bw}" height="4" rx="2" fill="currentColor" fill-opacity="${d.status === "holiday" ? "0.1" : "0.18"}" />` : ""}
               ${d.attended > 0 ? `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yAtt.toFixed(1)}" width="${bw}" height="${hAtt.toFixed(1)}" rx="4" fill="#10b981"><title>${d.weekday}, ${d.shortDate}: Present (${d.attended})</title></rect>` : ""}
               ${d.bunked > 0 ? `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yBunk.toFixed(1)}" width="${bw}" height="${hBunk.toFixed(1)}" rx="4" fill="#ef4444"><title>${d.weekday}, ${d.shortDate}: Absent (${d.bunked})</title></rect>` : ""}
@@ -2530,7 +2519,7 @@
 
             return `
               <g onclick="selectFullGraphDate('${d.dateKey}')" style="cursor:pointer;">
-                ${isSel ? `<rect x="${(cx - colW / 2 + 1).toFixed(1)}" y="${padTop}" width="${colW - 2}" height="${plotH}" rx="4" fill="currentColor" fill-opacity="0.09" />` : ""}
+                ${isSel ? `<rect x="${(cx - colW / 2 + 1).toFixed(1)}" y="${padTop}" width="${colW - 2}" height="${plotH}" rx="4" fill="#6366f1" fill-opacity="0.16" />` : ""}
                 <rect x="${(cx - bw / 2).toFixed(1)}" y="${yTot.toFixed(1)}" width="${bw}" height="${hTot.toFixed(1)}" rx="3" fill="currentColor" fill-opacity="0.1" />
                 <rect x="${(cx - bw / 2).toFixed(1)}" y="${yAtt.toFixed(1)}" width="${bw}" height="${hAtt.toFixed(1)}" rx="3" fill="#10b981" fill-opacity="0.72" />
                 ${isAbs ? `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yTot.toFixed(1)}" width="${bw}" height="${Math.max(4, missH).toFixed(1)}" rx="3" fill="#ef4444" fill-opacity="0.88" />` : ""}
@@ -2556,7 +2545,7 @@
               : d.status === "mixed"
                 ? `${d.attended}/${d.total}`
                 : d.status === "holiday"
-                  ? "🌴 Hol"
+                  ? "Hol"
                   : "·";
         return `
           <button type="button" onclick="selectFullGraphDate('${d.dateKey}')" class="cal-day-cell ${d.status} ${isSel ? "selected" : ""}">
@@ -2755,7 +2744,7 @@
 
         let subjectHTML = "";
         if (isHoliday) {
-          subjectHTML = `<span class="tag tag-holiday">🎉 Weekly Holiday</span>`;
+          subjectHTML = `<span class="tag tag-holiday">Weekly Holiday</span>`;
         } else if (subjects.length === 0) {
           subjectHTML = `<span class="muted-italic">No classes scheduled</span>`;
         } else {
@@ -2871,7 +2860,7 @@
       overallBanner.innerHTML =
         totalHeld === 0
           ? `<strong>Getting started:</strong> Mark classes in <em>Daily Roll Call</em> to see how many classes you can safely skip.`
-          : `<strong>Overall (${totalAttended}/${totalHeld}, bunked ${overallAnalysis.burned}):</strong> ${escapeHtml(overallAnalysis.detailText)}`;
+          : `<strong>Overall (${totalAttended}/${totalHeld}, burned ${overallAnalysis.burned}):</strong> ${escapeHtml(overallAnalysis.detailText)}`;
     }
   }
 
@@ -3077,15 +3066,12 @@
       const isSel = dk === selectedDateKey;
       const isTod = dk === todayKey;
       const marks = state.dailyMarks[dk];
-      const isWeeklyHoliday = state.settings.weeklyHolidays.includes(dt.getDay());
-      const isCustomHoliday = Boolean(marks && marks.isHoliday);
-      const isHolidayDay = isWeeklyHoliday || isCustomHoliday;
       const hasMarks = Boolean(marks && Object.keys(marks).some((k) => k === "isHoliday" ? marks[k] : k.includes("#")));
 
       dayBtns.push(`
         <button type="button"
-          class="rc-cal-cell ${isSel ? "selected" : ""} ${isTod ? "today" : ""} ${isFuture ? "future-locked" : ""} ${isHolidayDay ? "is-holiday" : ""}"
-          ${isFuture ? "disabled aria-disabled=\"true\" title=\"Future dates cannot be edited\"" : `onclick="setRollCallDate('${dk}')" title="${isCustomHoliday ? "Holiday" : isWeeklyHoliday ? "Weekly Holiday" : dk}"`}>
+          class="rc-cal-cell ${isSel ? "selected" : ""} ${isTod ? "today" : ""} ${isFuture ? "future-locked" : ""}"
+          ${isFuture ? "disabled aria-disabled=\"true\" title=\"Future dates cannot be edited\"" : `onclick="setRollCallDate('${dk}')"`}>
           <span>${d}</span>
           ${hasMarks ? `<span class="rc-cal-dot" aria-hidden="true"></span>` : ""}
         </button>
@@ -3141,7 +3127,7 @@
           state.settings.weeklyHolidays.includes(dayIndex)
             ? ""
             : `<button type="button" onclick="toggleDayHoliday('${escapeHtml(dateKey)}')" class="btn-soft-danger">
-                ${state.dailyMarks[dateKey]?.isHoliday ? "↩ Undo Holiday" : "🌴 Mark Day as Holiday"}
+                ${state.dailyMarks[dateKey]?.isHoliday ? "Undo Holiday" : "Mark Day as Holiday"}
               </button>`
         }
       </div>
@@ -3151,9 +3137,8 @@
     if (state.settings.weeklyHolidays.includes(dayIndex)) {
       host.innerHTML = `
         ${dateBar}
-        <div class="empty-state big holiday-presentation-card">
-          <div class="emoji-icon" aria-hidden="true">🎉</div>
-          <span class="holiday-pill">🎉 Weekly Holiday</span>
+        <div class="empty-state big">
+          <div class="emoji-icon">🎉</div>
           <h3>${dayName} is a Weekly Holiday</h3>
           <p class="hint">Need classes on ${dayName}? Update your weekly holidays in <strong>Setup &amp; Timetable</strong>.</p>
         </div>
@@ -3165,12 +3150,11 @@
     if (marksToday.isHoliday) {
       host.innerHTML = `
         ${dateBar}
-        <div class="empty-state big holiday-presentation-card">
-          <div class="emoji-icon" aria-hidden="true">🌴</div>
-          <span class="holiday-pill">🌴 Holiday Logged</span>
+        <div class="empty-state big">
+          <div class="emoji-icon">🌴</div>
           <h3>${escapeHtml(dateKey)} is marked as a Holiday</h3>
           <p class="hint">No classes counted for this day.</p>
-          <button type="button" onclick="toggleDayHoliday('${escapeHtml(dateKey)}')" class="btn-secondary">↩ Undo Holiday</button>
+          <button type="button" onclick="toggleDayHoliday('${escapeHtml(dateKey)}')" class="btn-secondary">Undo Holiday</button>
         </div>
       `;
       return;
@@ -4211,7 +4195,7 @@
     return [
       `What is my attendance in ${sub1}?`,
       `How many classes can I bunk in ${sub2}?`,
-      "How many classes have I bunked?",
+      "How many classes have I burned?",
       "Can I bunk today?",
       "Show overall summary"
     ];
@@ -4541,8 +4525,8 @@
             <g>
               <text x="4" y="${y + 16}" font-size="12" fill="currentColor" font-weight="${r.subject === "Overall" ? "700" : "500"}">${escapeHtml(label)}</text>
               <rect x="${labelWidth}" y="${y + 4}" width="${wAtt.toFixed(1)}" height="16" rx="3" fill="#10b981"><title>Attended: ${r.attended}</title></rect>
-              <rect x="${(labelWidth + wAtt).toFixed(1)}" y="${y + 4}" width="${wBurn.toFixed(1)}" height="16" rx="3" fill="#ef4444"><title>Bunked: ${r.burned}</title></rect>
-              ${wSafe > 0 ? `<rect x="${(labelWidth + wAtt + wBurn).toFixed(1)}" y="${y + 4}" width="${wSafe.toFixed(1)}" height="16" rx="3" fill="#0f766e" opacity="0.75"><title>Safe to bunk: ${r.canBunk}</title></rect>` : ""}
+              <rect x="${(labelWidth + wAtt).toFixed(1)}" y="${y + 4}" width="${wBurn.toFixed(1)}" height="16" rx="3" fill="#ef4444"><title>Burned: ${r.burned}</title></rect>
+              ${wSafe > 0 ? `<rect x="${(labelWidth + wAtt + wBurn).toFixed(1)}" y="${y + 4}" width="${wSafe.toFixed(1)}" height="16" rx="3" fill="#6366f1" opacity="0.75"><title>Safe to bunk: ${r.canBunk}</title></rect>` : ""}
               <text x="${labelWidth + barMaxWidth + 8}" y="${y + 16}" font-size="11" fill="currentColor">${escapeHtml(summary)}</text>
             </g>
           `;
@@ -4550,10 +4534,10 @@
         .join("");
 
       return `
-        <svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px;display:block;" role="img" aria-label="Attended, Bunked, and Safe Bunk Counts Chart">
+        <svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px;display:block;" role="img" aria-label="Attended, Burned, and Safe Bunk Counts Chart">
           <text x="${labelWidth}" y="14" font-size="11" fill="#10b981">■ Attended</text>
-          <text x="${labelWidth + 75}" y="14" font-size="11" fill="#ef4444">■ Bunked</text>
-          <text x="${labelWidth + 140}" y="14" font-size="11" fill="#0f766e">■ Safe to Bunk</text>
+          <text x="${labelWidth + 75}" y="14" font-size="11" fill="#ef4444">■ Burned</text>
+          <text x="${labelWidth + 140}" y="14" font-size="11" fill="#6366f1">■ Safe to Bunk</text>
           ${bars}
         </svg>
       `;
@@ -4586,9 +4570,9 @@
 
     return `
       <svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px;display:block;" role="img" aria-label="Subject Attendance Percentage vs Target Chart">
-        <text x="${targetX}" y="13" font-size="11" font-weight="700" fill="#d97706" text-anchor="middle">Target ${metrics.targetPct}%</text>
+        <text x="${targetX}" y="13" font-size="11" font-weight="700" fill="#6366f1" text-anchor="middle">Target ${metrics.targetPct}%</text>
         ${bars}
-        <line x1="${targetX.toFixed(1)}" y1="${topPad}" x2="${targetX.toFixed(1)}" y2="${height - 14}" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" />
+        <line x1="${targetX.toFixed(1)}" y1="${topPad}" x2="${targetX.toFixed(1)}" y2="${height - 14}" stroke="#6366f1" stroke-width="2" stroke-dasharray="4 3" />
       </svg>
     `;
   }
@@ -4649,7 +4633,7 @@
     const firstSub = metrics.subjects[0]?.subject || "OS";
     const starterPrompts = [
       "How many classes can I bunk?",
-      "How many classes have I bunked?",
+      "How many classes have I burned?",
       "Can I bunk today?",
       `What if I bunk 2 in ${firstSub}?`
     ];
@@ -4769,13 +4753,13 @@
         <div class="chat-kpi-card">
           <div class="chat-kpi-lbl">Safe Skips</div>
           <div class="chat-kpi-val">${ov.canBunk}</div>
-          <div class="chat-kpi-sub">${ov.mustAttend > 0 && Number.isFinite(ov.mustAttend) ? `Need next ${ov.mustAttend}` : `Bunked ${ov.burned} total`}</div>
+          <div class="chat-kpi-sub">${ov.mustAttend > 0 && Number.isFinite(ov.mustAttend) ? `Need next ${ov.mustAttend}` : `Burned ${ov.burned} total`}</div>
         </div>
       </div>
 
       <div class="chat-chart-toggle">
         <button type="button" class="ai-tab-btn ${aiBoardChartMode === "percentage" ? "active" : ""}" onclick="setChatChartMode('percentage')">% vs Target</button>
-        <button type="button" class="ai-tab-btn ${aiBoardChartMode === "counts" ? "active" : ""}" onclick="setChatChartMode('counts')">Attended / Bunked</button>
+        <button type="button" class="ai-tab-btn ${aiBoardChartMode === "counts" ? "active" : ""}" onclick="setChatChartMode('counts')">Attended / Burned</button>
       </div>
 
       <div class="chat-chart-box">${buildAiChartSvg(metrics, aiBoardChartMode)}</div>

@@ -3,33 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="color-scheme" content="light dark">
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("bunksmart_theme");
-        var dark = saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-        var root = document.documentElement;
-        if (dark) root.classList.add("dark");
-        root.style.colorScheme = dark ? "dark" : "light";
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", dark ? "#121215" : "#ffffff");
-        var scheme = document.querySelector('meta[name="color-scheme"]');
-        if (scheme) scheme.setAttribute("content", dark ? "dark" : "light");
-      } catch (e) {}
-    })();
-  </script>
+  <meta name="theme-color" content="#4f46e5">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="BunkSmart">
   <title>BunkSmart Pro — Attendance &amp; Grade Planner</title>
-  <link rel="manifest" href="manifest.webmanifest?v=11">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
-  <link rel="shortcut icon" type="image/png" href="icons/icon-192.png?v=2">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="shortcut icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <!-- Top Bar -->
@@ -92,7 +76,7 @@
     <!-- Install App Banner (shown on mobile browsers when installable) -->
     <div id="pwa-install-banner" class="pwa-install-banner hidden">
       <div class="pwa-install-info">
-        <img src="icons/icon-192.png" alt="BunkSmart Pro" class="pwa-install-icon" width="36" height="36" onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2318181b%22/><text x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22800%22 font-size=%2244%22>BS</text></svg>';">
+        <img src="icons/icon-192.png" alt="BunkSmart Pro" class="pwa-install-icon" width="36" height="36" onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%234f46e5%22/><text x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22800%22 font-size=%2244%22>BS</text></svg>';">
         <div>
           <strong>Install BunkSmart App</strong>
           <p id="pwa-install-desc">Add to your phone home screen for offline access.</p>
@@ -379,7 +363,7 @@
               <div class="support-feature-icon" aria-hidden="true">✅</div>
               <div>
                 <strong>Daily Roll Call</strong>
-                <p>Mark classes <em>Present</em>, <em>Absent</em>, or <em>Cancelled</em> (tap an active button again to clear), log extra classes, mark holidays with <strong>🌴</strong>, or use <strong>‹ Prev</strong> &amp; <strong>📅 Calendar</strong> to edit today or past days.</p>
+                <p>Mark classes <em>Present</em>, <em>Absent</em>, or <em>Cancelled</em> (tap an active button again to clear), log extra classes, or use <strong>‹ Prev</strong> &amp; <strong>📅 Calendar</strong> to edit today or past days (future dates stay locked).</p>
               </div>
             </div>
             <div class="support-feature-item">
@@ -393,7 +377,7 @@
               <div class="support-feature-icon" aria-hidden="true">⚙️</div>
               <div>
                 <strong>Setup, Timetable &amp; Offline Phone DB</strong>
-                <p>Customize target %, weekly holidays, and your Monday–Sunday timetable (or auto-import via CSV). Create offline Roll Number profiles and download monthly <strong>PDF</strong> or <strong>JSON</strong> backups.</p>
+                <p>Customize target %, weekly holidays, and your Monday–Sunday timetable (auto-syncs with Subject Attendance). Create offline Roll Number profiles and download monthly <strong>PDF</strong> or <strong>JSON</strong> backups.</p>
               </div>
             </div>
             <div class="support-feature-item">
@@ -423,7 +407,7 @@
               </details>
               <details class="faq-item">
                 <summary>How do I add or remove subjects in my timetable?</summary>
-                <p>Open <strong>Setup &amp; Timetable</strong>, edit the comma-separated subjects for each day (or upload a CSV), and tap <strong>Save Timetable</strong>. New subjects are added and removed ones are automatically cleaned from Subject Attendance.</p>
+                <p>Open <strong>Setup &amp; Timetable</strong>, edit the comma-separated subjects for each day, and tap <strong>Save Timetable</strong>. New subjects are added and removed ones are automatically cleaned from Subject Attendance.</p>
               </details>
               <details class="faq-item">
                 <summary>How do I fix a wrong Present or Absent mark?</summary>
@@ -464,7 +448,7 @@
     </section>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (iPhone Liquid Glass Dock) -->
   <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
     <button type="button" class="mobile-nav-btn active" data-view="home" onclick="switchView('home')">
       <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -571,7 +555,7 @@
 
       <div id="pending-approval-box" class="hidden">
         <div class="pending-approval-card">
-          <div class="pending-spinner" aria-hidden="true"></div>
+          <div class="pending-spinner" aria-hidden="true">⏳</div>
           <h3 style="margin:0 0 6px;font-size:17px;">Waiting for Admin Verification</h3>
           <p id="pending-approval-detail" class="helper-text" style="margin:0 0 12px;"></p>
           <p class="helper-text" style="margin:0 0 14px;">
@@ -614,6 +598,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=15"></script>
+  <script src="app.js"></script>
 </body>
 </html>
