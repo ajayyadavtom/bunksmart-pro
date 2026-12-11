@@ -249,7 +249,7 @@
     try {
       localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(registry));
     } catch (e) {
-      // Ignore storage error
+      // Ignore storagev error
     }
   }
 
