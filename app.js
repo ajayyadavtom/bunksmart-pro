@@ -27,7 +27,7 @@
   let fullGraphSubject = null;
   let fullGraphYear = new Date().getFullYear();
   let fullGraphMonth = new Date().getMonth();
-  let fullGraphMode = "daily"; // "daily" | "cumulative"
+  let fullGraphMode = "daily"; // "daily" | "cumulatiggve"
   let fullGraphSelectedDate = null;
   let rcCalendarOpen = false;
   let rcCalendarYear = new Date().getFullYear();
